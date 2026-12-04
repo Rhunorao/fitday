@@ -10,14 +10,14 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
-<title>FitDay — Weekly Training Companion</title>
-<title>FitDay — Weekly Training Companion</title>
+<title>FitDay — Six-Pack Plan</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
   :root{
     --bg:#F3F5F9; --panel:#FFFFFF; --panel2:#EDF1F7; --border:#E1E7F0;
     --text:#111827; --muted:#5B6B80; --faint:#8DA0B8;
     --good:#1FA35C; --good-bg:#E3F5EB;
+    --warn:#B8860B; --warn-bg:#FBF1D6; --bad:#D6453A; --bad-bg:#FBE6E3;
     --shadow:0 8px 28px rgba(20,30,50,.08);
     --accent:#3B7DD8; --accent-soft:rgba(59,125,216,.12);
   }
@@ -26,6 +26,7 @@
       --bg:#0C0F15; --panel:#151A23; --panel2:#1A2130; --border:#242E3E;
       --text:#ECF1F8; --muted:#93A3B8; --faint:#5F7189;
       --good:#3BD584; --good-bg:rgba(59,213,132,.14);
+      --warn:#E8B93E; --warn-bg:rgba(232,185,62,.14); --bad:#E86A5E; --bad-bg:rgba(232,106,94,.14);
       --shadow:0 8px 28px rgba(0,0,0,.35);
     }
   }
@@ -33,12 +34,14 @@
     --bg:#F3F5F9; --panel:#FFFFFF; --panel2:#EDF1F7; --border:#E1E7F0;
     --text:#111827; --muted:#5B6B80; --faint:#8DA0B8;
     --good:#1FA35C; --good-bg:#E3F5EB;
+    --warn:#B8860B; --warn-bg:#FBF1D6; --bad:#D6453A; --bad-bg:#FBE6E3;
     --shadow:0 8px 28px rgba(20,30,50,.08);
   }
   :root[data-theme="dark"]{
     --bg:#0C0F15; --panel:#151A23; --panel2:#1A2130; --border:#242E3E;
     --text:#ECF1F8; --muted:#93A3B8; --faint:#5F7189;
     --good:#3BD584; --good-bg:rgba(59,213,132,.14);
+    --warn:#E8B93E; --warn-bg:rgba(232,185,62,.14); --bad:#E86A5E; --bad-bg:rgba(232,106,94,.14);
     --shadow:0 8px 28px rgba(0,0,0,.35);
   }
 
@@ -84,15 +87,39 @@
   .daychip .d1{font-size:11px; font-weight:700; letter-spacing:.06em}
   .daychip .dot{width:5px; height:5px; border-radius:50%; background:transparent; margin-top:2px}
   .daychip.is-today .dot{background:var(--accent)}
-  .daychip.is-active{
-    background:var(--accent); border-color:var(--accent); color:#fff;
-  }
+  .daychip.is-active{background:var(--accent); border-color:var(--accent); color:#fff}
   .daychip.is-active .dot{background:rgba(255,255,255,.85)}
   .daychip:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
 
+  /* ---------- Mission strip ---------- */
+  .mission{
+    margin-top:14px; border-radius:18px; padding:12px 14px; cursor:pointer;
+    background:var(--panel); border:1px solid var(--border); box-shadow:var(--shadow);
+    display:flex; align-items:center; gap:12px;
+  }
+  .mission .mring{flex:0 0 54px; width:54px; height:54px; position:relative}
+  .mission .mring svg{width:54px; height:54px; transform:rotate(-90deg)}
+  .mission .mring .bgc{fill:none; stroke:var(--border); stroke-width:5}
+  .mission .mring .fgc{fill:none; stroke:var(--accent); stroke-width:5; stroke-linecap:round; transition:stroke-dashoffset .9s ease}
+  .mission .mring b{position:absolute; inset:0; display:grid; place-items:center; font-size:12px; font-weight:800; font-variant-numeric:tabular-nums}
+  .mission .mtxt{flex:1; min-width:0}
+  .mission .m1{font-size:11px; font-weight:800; letter-spacing:.09em; text-transform:uppercase; color:var(--muted)}
+  .mission .m2{font-size:16px; font-weight:800; letter-spacing:-.02em; margin-top:1px}
+  .mission .m3{font-size:12.5px; color:var(--muted); margin-top:1px}
+  .mission .mgo{color:var(--faint); font-size:20px; font-weight:700}
+
+  .banner{
+    margin-top:10px; border-radius:14px; padding:10px 13px; font-size:13px; font-weight:600;
+    border:1px solid var(--border); background:var(--panel2);
+  }
+  .banner b{font-weight:800}
+  .banner.good{background:var(--good-bg); border-color:color-mix(in srgb, var(--good) 40%, var(--border))}
+  .banner.warn{background:var(--warn-bg); border-color:color-mix(in srgb, var(--warn) 40%, var(--border))}
+  .banner.bad{background:var(--bad-bg); border-color:color-mix(in srgb, var(--bad) 40%, var(--border))}
+
   /* ---------- Hero ---------- */
   .hero{
-    margin-top:14px; border-radius:20px; padding:18px 16px 14px;
+    margin-top:12px; border-radius:20px; padding:18px 16px 14px;
     background:linear-gradient(140deg, var(--accent-soft), transparent 55%), var(--panel);
     border:1px solid var(--border); box-shadow:var(--shadow);
   }
@@ -106,10 +133,7 @@
     padding:3px 9px; border-radius:999px; background:var(--panel2); border:1px solid var(--border);
   }
   .carb-pill .cdot{width:7px; height:7px; border-radius:50%}
-  .hero h1{
-    margin:6px 0 2px; font-size:30px; line-height:1.08; letter-spacing:-.03em; font-weight:800;
-    text-wrap:balance;
-  }
+  .hero h1{margin:6px 0 2px; font-size:30px; line-height:1.08; letter-spacing:-.03em; font-weight:800; text-wrap:balance}
   .hero .focus{color:var(--accent); font-weight:700; font-size:15.5px; margin-bottom:12px}
   .macros{display:grid; grid-template-columns:repeat(4,1fr); gap:8px}
   .macro{
@@ -119,7 +143,6 @@
   .macro b{display:block; font-size:16.5px; font-weight:800; letter-spacing:-.02em; font-variant-numeric:tabular-nums}
   .macro span{display:block; font-size:10.5px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); margin-top:1px}
 
-  /* ---------- square border progress tiles ---------- */
   .macro.rt{position:relative; border-color:transparent}
   .macro.rt b, .macro.rt span{position:relative; z-index:1}
   .tilering{position:absolute; inset:0; width:100%; height:100%; pointer-events:none}
@@ -130,14 +153,23 @@
     transition:stroke-dashoffset .9s cubic-bezier(.22,.8,.3,1);
   }
 
+  /* ---------- Fuel gauge ---------- */
+  .fuel{margin-top:12px; background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:11px 13px}
+  .fuel .frow + .frow{margin-top:9px}
+  .fuel .fhead{display:flex; justify-content:space-between; font-size:12px; font-weight:700; color:var(--muted); letter-spacing:.04em}
+  .fuel .fhead b{color:var(--text); font-variant-numeric:tabular-nums}
+  .fuel .fbar{height:7px; border-radius:99px; background:var(--panel2); overflow:hidden; margin-top:4px}
+  .fuel .fbar i{display:block; height:100%; width:0; border-radius:99px; transition:width .35s ease}
+  .fuel .fnote{font-size:11.5px; color:var(--faint); margin-top:7px}
+
   /* ---------- Segmented control ---------- */
   .seg{
-    margin:16px 0 6px; display:grid; grid-template-columns:repeat(3,1fr); gap:4px;
+    margin:16px 0 6px; display:grid; grid-template-columns:repeat(4,1fr); gap:4px;
     background:var(--panel2); border:1px solid var(--border); border-radius:14px; padding:4px;
   }
   .seg button{
     appearance:none; border:0; background:transparent; border-radius:10px;
-    padding:8px 0; font-family:inherit; font-size:13.5px; font-weight:700; color:var(--muted); cursor:pointer;
+    padding:8px 0; font-family:inherit; font-size:13px; font-weight:700; color:var(--muted); cursor:pointer;
   }
   .seg button.is-on{background:var(--panel); color:var(--text); box-shadow:0 2px 8px rgba(10,20,40,.12)}
   .seg button:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
@@ -149,35 +181,22 @@
 
   /* ---------- Item cards ---------- */
   .list{display:flex; flex-direction:column; gap:8px}
-  .group-label{
-    margin:14px 2px 2px; font-size:11.5px; font-weight:800; letter-spacing:.1em;
-    text-transform:uppercase; color:var(--faint);
-  }
+  .group-label{margin:14px 2px 2px; font-size:11.5px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--faint)}
   .item{
     display:flex; gap:12px; align-items:flex-start;
     background:var(--panel); border:1px solid var(--border); border-radius:16px;
     padding:12px 13px; cursor:pointer; user-select:none; -webkit-user-select:none;
     transition:opacity .15s ease;
   }
-  .item .chk{
-    flex:0 0 24px; width:24px; height:24px; margin-top:1px;
-    border-radius:50%; border:2px solid var(--faint); position:relative; transition:all .15s ease;
-  }
+  .item .chk{flex:0 0 24px; width:24px; height:24px; margin-top:1px; border-radius:50%; border:2px solid var(--faint); position:relative; transition:all .15s ease}
   .item.is-done{opacity:.55}
   .item.is-done .chk{background:var(--good); border-color:var(--good)}
-  .item.is-done .chk::after{
-    content:""; position:absolute; left:6px; top:2.5px; width:5px; height:10px;
-    border:solid #fff; border-width:0 2.5px 2.5px 0; transform:rotate(42deg);
-  }
+  .item.is-done .chk::after{content:""; position:absolute; left:6px; top:2.5px; width:5px; height:10px; border:solid #fff; border-width:0 2.5px 2.5px 0; transform:rotate(42deg)}
   .item.is-done .t-main{text-decoration:line-through}
   .item .body{flex:1; min-width:0}
   .t-top{display:flex; align-items:baseline; justify-content:space-between; gap:10px}
   .t-main{font-weight:700; font-size:15.5px; letter-spacing:-.01em}
-  .t-badge{
-    flex:0 0 auto; font-size:11.5px; font-weight:700; color:var(--accent);
-    background:var(--accent-soft); padding:2px 8px; border-radius:999px; white-space:nowrap;
-    font-variant-numeric:tabular-nums;
-  }
+  .t-badge{flex:0 0 auto; font-size:11.5px; font-weight:700; color:var(--accent); background:var(--accent-soft); padding:2px 8px; border-radius:999px; white-space:nowrap; font-variant-numeric:tabular-nums}
   .t-sub{font-size:13.5px; color:var(--text); opacity:.85; margin-top:1px}
   .t-note{font-size:12.5px; color:var(--muted); margin-top:3px}
   .t-macro{font-size:12px; color:var(--muted); font-weight:600; margin-top:4px; font-variant-numeric:tabular-nums}
@@ -194,10 +213,90 @@
   .nn-chip .chk{flex:0 0 20px; width:20px; height:20px; border-radius:50%; border:2px solid var(--faint); position:relative}
   .nn-chip.is-done{background:var(--good-bg); border-color:color-mix(in srgb, var(--good) 40%, var(--border))}
   .nn-chip.is-done .chk{background:var(--good); border-color:var(--good)}
-  .nn-chip.is-done .chk::after{
-    content:""; position:absolute; left:5px; top:1.5px; width:4px; height:9px;
-    border:solid #fff; border-width:0 2px 2px 0; transform:rotate(42deg);
+  .nn-chip.is-done .chk::after{content:""; position:absolute; left:5px; top:1.5px; width:4px; height:9px; border:solid #fff; border-width:0 2px 2px 0; transform:rotate(42deg)}
+
+  /* ---------- Plan tab ---------- */
+  .card{background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:13px 14px}
+  .card h3{margin:0 0 4px; font-size:15px; font-weight:800; letter-spacing:-.01em}
+  .card .lede{font-size:12.5px; color:var(--muted); margin:0 0 8px}
+  details.card{padding:0; overflow:hidden}
+  details.card > summary{
+    list-style:none; cursor:pointer; padding:13px 14px; font-weight:800; font-size:15px;
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
   }
+  details.card > summary::-webkit-details-marker{display:none}
+  details.card > summary::after{content:"＋"; color:var(--faint); font-weight:700}
+  details.card[open] > summary::after{content:"－"}
+  details.card .dbody{padding:0 14px 13px}
+  .sum-sub{font-size:12px; font-weight:600; color:var(--muted); display:block; margin-top:1px}
+
+  .tl{display:flex; flex-direction:column; gap:0}
+  .tl-row{display:flex; gap:11px; padding:8px 0; border-top:1px solid var(--border)}
+  .tl-row:first-child{border-top:0}
+  .tl-dot{flex:0 0 12px; width:12px; height:12px; border-radius:50%; background:var(--panel2); border:2px solid var(--faint); margin-top:4px}
+  .tl-row.past .tl-dot{background:var(--good); border-color:var(--good)}
+  .tl-row.now .tl-dot{background:var(--accent); border-color:var(--accent); box-shadow:0 0 0 4px var(--accent-soft)}
+  .tl-row.past{opacity:.6}
+  .tl-row.mx .tl-dot{border-radius:3px}
+  .tl-body{flex:1; min-width:0}
+  .tl-t{display:flex; justify-content:space-between; gap:8px; font-weight:700; font-size:14px}
+  .tl-t span{font-size:12px; color:var(--muted); font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap}
+  .tl-s{font-size:12.5px; color:var(--muted)}
+  .tl-w{font-size:12px; color:var(--accent); font-weight:700; font-variant-numeric:tabular-nums}
+
+  .kv{width:100%; border-collapse:collapse; font-size:13px}
+  .kv th{font-size:10.5px; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); text-align:left; padding:4px 4px 6px; font-weight:800}
+  .kv td{padding:6px 4px; border-top:1px solid var(--border); font-variant-numeric:tabular-nums; vertical-align:top}
+  .kv tr.now td{background:var(--accent-soft); font-weight:700}
+
+  .logform{display:grid; grid-template-columns:1fr 1fr auto; gap:8px; margin-top:8px}
+  .logform input{
+    font:inherit; font-size:15px; padding:9px 10px; border-radius:12px;
+    border:1px solid var(--border); background:var(--panel2); color:var(--text); min-width:0; width:100%;
+  }
+  .btn{
+    appearance:none; border:0; background:var(--accent); color:#fff; font-family:inherit;
+    font-weight:800; font-size:14px; padding:9px 16px; border-radius:12px; cursor:pointer;
+  }
+  .btn.ghost{background:var(--panel2); color:var(--muted); border:1px solid var(--border)}
+  .stats{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:10px 0 4px}
+  .logrow{display:flex; justify-content:space-between; align-items:center; font-size:13px; padding:6px 0; border-top:1px solid var(--border); font-variant-numeric:tabular-nums}
+  .logrow button{appearance:none; border:0; background:transparent; color:var(--faint); font-size:16px; cursor:pointer}
+  svg.chart{width:100%; height:auto; display:block; margin-top:6px}
+  .chart .grid{stroke:var(--border); stroke-width:1}
+  .chart .lbl{fill:var(--faint); font-size:8.5px; font-family:inherit}
+  .chart .proj{fill:none; stroke:var(--faint); stroke-width:1.6; stroke-dasharray:4 3}
+  .chart .act{fill:none; stroke:var(--accent); stroke-width:2.4; stroke-linejoin:round; stroke-linecap:round}
+  .chart .pt{fill:var(--accent)}
+  .chart .nowl{stroke:var(--accent); stroke-width:1; stroke-dasharray:2 3}
+  .chart .mxb{fill:var(--good); opacity:.14}
+
+  .sig{border-top:1px solid var(--border); padding:9px 0}
+  .sig:first-child{border-top:0}
+  .sig-h{display:flex; gap:10px; align-items:center; cursor:pointer; font-weight:700; font-size:14px}
+  .sig-h .chk{flex:0 0 20px; width:20px; height:20px; border-radius:6px; border:2px solid var(--faint); position:relative}
+  .sig.is-on .chk{background:var(--bad); border-color:var(--bad)}
+  .sig.is-on .chk::after{content:"!"; position:absolute; inset:0; color:#fff; font-size:13px; font-weight:800; display:grid; place-items:center}
+  .sig-b{margin:6px 0 0 30px; font-size:12.5px; color:var(--muted); display:none}
+  .sig.is-on .sig-b{display:block}
+  .sig-b b{color:var(--text)}
+
+  .chips{display:flex; flex-direction:column; gap:7px}
+  .mode{border:1px solid var(--border); border-radius:14px; padding:10px 12px; background:var(--panel2)}
+  .mode .mh{display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-weight:800; font-size:14px}
+  .mode .mh span{font-size:12px; color:var(--accent); font-weight:700}
+  .mode p{margin:3px 0 0; font-size:12.5px; color:var(--muted)}
+  .mode p b{color:var(--text)}
+  .gro-l{font-size:11.5px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--faint); margin:12px 0 4px}
+  .gro{display:flex; gap:10px; align-items:flex-start; padding:7px 0; border-top:1px solid var(--border); cursor:pointer; user-select:none; -webkit-user-select:none}
+  .gro .chk{flex:0 0 20px; width:20px; height:20px; border-radius:50%; border:2px solid var(--faint); position:relative; margin-top:1px}
+  .gro.is-done{opacity:.5}
+  .gro.is-done .chk{background:var(--good); border-color:var(--good)}
+  .gro.is-done .chk::after{content:""; position:absolute; left:5px; top:1.5px; width:4px; height:9px; border:solid #fff; border-width:0 2px 2px 0; transform:rotate(42deg)}
+  .gro.is-done .gn{text-decoration:line-through}
+  .gro .gn{font-size:14px; font-weight:600}
+  .gro .gq{margin-left:auto; font-size:12.5px; font-weight:700; color:var(--accent); white-space:nowrap; padding-left:8px}
+  .gro .gx{font-size:12px; color:var(--muted)}
 
   .foot{margin-top:26px; text-align:center; font-size:12px; color:var(--faint)}
   .reset-btn{
@@ -205,12 +304,11 @@
     font-family:inherit; font-size:12px; font-weight:600; border-radius:999px; padding:6px 14px;
     margin-top:8px; cursor:pointer;
   }
-
-  @media (prefers-reduced-motion: reduce){
-    *{transition:none !important}
-  }
+  .hide{display:none !important}
+  @media (prefers-reduced-motion: reduce){ *{transition:none !important} }
 </style>
-
+</head>
+<body>
 <header>
   <div class="wrap">
     <div class="topline">
@@ -235,22 +333,27 @@
 </header>
 
 <main class="wrap">
+  <div class="mission" id="mission" role="button" tabindex="0" aria-label="Open plan roadmap"></div>
+  <div id="banners"></div>
+
   <section class="hero" id="hero"></section>
+  <section class="fuel" id="fuel"></section>
 
   <div class="seg" id="seg" role="tablist" aria-label="Section">
     <button data-tab="workout" class="is-on">Workout</button>
     <button data-tab="meals">Meals</button>
     <button data-tab="supps">Supps</button>
+    <button data-tab="plan">Plan</button>
   </div>
 
-  <div class="progress-row">
+  <div class="progress-row" id="progressRow">
     <div class="pbar"><i id="pfill"></i></div>
     <div class="pcount" id="pcount">0 / 0</div>
   </div>
 
   <div class="list" id="list"></div>
 
-  <section class="nn">
+  <section class="nn" id="nnSec">
     <div class="group-label">Daily Non-Negotiables</div>
     <div class="nn-grid" id="nnGrid"></div>
   </section>
@@ -262,210 +365,315 @@
 </main>
 
 <script>
-/* ================= DATA (plan v2 — morning gym, basmati, RAW meat) ================= */
+/* ================= DATA — SIX-PACK PLAN v4 (98.2 → 80–82 kg) ================= */
+const PLAN = {
+  start:new Date(2026,11,4), week1:new Date(2026,11,7), goal:new Date(2026,4,23),
+  startKg:98.2, startWaist:38.0, targetKg:80, burn:2950,
+};
+
+const TARGETS = {
+  HIGH:  {kcal:2000, p:225, c:190, f:50, rice:"45 g dry basmati"},
+  MEDIUM:{kcal:1800, p:220, c:140, f:48, rice:"32 g dry basmati"},
+  LOW:   {kcal:1500, p:210, c:55,  f:45, rice:"No rice"},
+};
+
+const PHASES = [
+  {n:"Intro + Ramp-back",   wk:"Wk 1–2",  a:[2026,11,4],  b:[2026,11,20], w0:98.2, w1:95.0, bf:"~27%", see:"Water drops fast. Strength returns."},
+  {n:"Block 1 (holidays)",  wk:"Wk 3–5",  a:[2026,11,21], b:[2027,0,10],  w0:95.0, w1:93.0, bf:"~25%", see:"Face and waist noticeably smaller. Back to your previous best (93 kg)."},
+  {n:"Block 1 cont.",       wk:"Wk 6–7",  a:[2027,0,11],  b:[2027,0,24],  w0:93.0, w1:91.0, bf:"~23%", see:"Clothes fitting differently."},
+  {n:"MAINTENANCE WEEK",    wk:"Wk 8",    a:[2027,0,25],  b:[2027,0,31],  w0:91.0, w1:91.0, bf:"—",    see:"Eat ~2,900. Mandatory, not optional.", mx:true},
+  {n:"Block 2",             wk:"Wk 9–15", a:[2027,1,1],   b:[2027,2,21],  w0:91.0, w1:85.0, bf:"~19%", see:"Upper abs start to outline."},
+  {n:"MAINTENANCE WEEK",    wk:"Wk 16",   a:[2027,2,22],  b:[2027,2,28],  w0:85.0, w1:85.0, bf:"—",    see:"Second mandatory break.", mx:true},
+  {n:"Block 3",             wk:"Wk 17–22",a:[2027,2,29],  b:[2027,4,9],   w0:85.0, w1:81.0, bf:"~13%", see:"Full upper pack, lower abs emerging."},
+  {n:"Final shred",         wk:"Wk 23–24",a:[2027,4,10],  b:[2027,4,23],  w0:81.0, w1:79.5, bf:"~11%", see:"SIX-PACK VISIBLE."},
+  {n:"Hold or build",       wk:"Wk 25+",  a:[2027,4,24],  b:[2027,11,31], w0:79.5, w1:80.0, bf:"11–13%", see:"Maintain, or start a lean gain."},
+].map(p=>({...p, a:new Date(...p.a), b:new Date(...p.b)}));
+
+const PROJ = [ // dated projection (date, kg, waist in)
+  [new Date(2026,11,4), 98.2, 38.0], [new Date(2026,11,20), 95.0, 37.0], [new Date(2027,0,10), 93.0, 36.0],
+  [new Date(2027,0,31), 91.0, 35.5], [new Date(2027,2,21), 85.0, 34.0], [new Date(2027,2,28), 85.0, null],
+  [new Date(2027,4,9), 81.0, 32.5],  [new Date(2027,4,23), 79.5, 32.0],
+];
+
+/* ---- workout building blocks ---- */
+const WALK_PM = {n:"Evening Walk", sr:"20 min", cue:"Easy pace, outdoors or treadmill · ~150 kcal · second walk of the day = the free fat-loss lever"};
+const TREAD = {n:"Cardio — Incline Walk", sr:"25 min", cue:"Treadmill 3.0 mph at 8% incline, AFTER weights"};
+
 const SUPPS_GYM = [
-  {g:"Pre-Workout Morning", n:"Vitamin D3 5,000 IU + K2 100mcg", s:"With pre-workout snack"},
-  {g:"Pre-Workout Morning", n:"Collagen 10g", s:"Dissolve in black coffee"},
-  {g:"Pre-Workout Morning", n:"Ashwagandha 500mg", s:"With pre-workout snack"},
-  {g:"Post-Workout", n:"Creatine 5g", s:"Mix in water immediately after gym"},
-  {g:"Dinner", n:"Omega 3 Algae Oil 2,000mg", s:"With dinner"},
-  {g:"Dinner", n:"Zinc 25mg", s:"With dinner — not with calcium"},
-  {g:"Before Bed", n:"Magnesium Glycinate 400mg", s:"30–60 min before sleep"},
+  {g:"6:00 AM Pre-Workout", n:"Vitamin D3 5,000 IU + K2 100 mcg", s:"With the pre-workout eggs"},
+  {g:"6:00 AM Pre-Workout", n:"Ashwagandha 500 mg (optional)", s:"Helps with cortisol on a hard cut · skip if on thyroid meds"},
+  {g:"Post-Workout", n:"Creatine 5 g", s:"In water", creatine:true},
+  {g:"Post-Workout", n:"Protein 1 scoop", s:"Counts toward the 220 g target"},
+  {g:"With Dinner", n:"Omega 3 — Nordic Naturals Ultimate Omega, 2 softgels", s:"~1,100 mg EPA/DHA"},
+  {g:"With Dinner", n:"Zinc 25 mg", s:"Not alongside calcium · never over 40 mg/day"},
+  {g:"Before Bed", n:"Magnesium Glycinate 400 mg", s:"30–60 min before sleep · sleep is a muscle-protection tool here"},
 ];
 const SUPPS_REST = [
-  {g:"Morning", n:"Vitamin D3 5,000 IU + K2 100mcg", s:"With breakfast"},
-  {g:"Morning", n:"Collagen 10g", s:"Dissolve in black coffee"},
-  {g:"Morning", n:"Ashwagandha 500mg", s:"With breakfast"},
-  {g:"Post-Walk", n:"Creatine 5g", s:"Mix in water after morning walk — take daily even on rest days"},
-  {g:"Dinner", n:"Omega 3 Algae Oil 2,000mg", s:"With dinner"},
-  {g:"Dinner", n:"Zinc 25mg", s:"With dinner — not with calcium"},
-  {g:"Before Bed", n:"Magnesium Glycinate 400mg", s:"30–60 min before sleep"},
-];
-const SUPPS_SAT = [
-  ...SUPPS_GYM.slice(0,3),
-  {g:"Post-Workout", n:"Creatine 5g", s:"Mix in water immediately after HIIT"},
-  {g:"Post-Workout", n:"Egg White Protein 1 scoop", s:"Always take every Saturday — fills protein gap from skipping meat"},
-  ...SUPPS_GYM.slice(4),
+  {g:"With Breakfast", n:"Vitamin D3 5,000 IU + K2 100 mcg", s:"With the eggs"},
+  {g:"With Breakfast", n:"Ashwagandha 500 mg (optional)", s:"Skip if on thyroid meds"},
+  {g:"After the Walk", n:"Creatine 5 g", s:"Every day, rest days included", creatine:true},
+  {g:"Any Time", n:"Protein 1 scoop", s:"Needed on low days to reach 210 g"},
+  {g:"With Dinner", n:"Omega 3 — Nordic Naturals Ultimate Omega, 2 softgels", s:"~1,100 mg EPA/DHA"},
+  {g:"With Dinner", n:"Zinc 25 mg", s:"Not alongside calcium"},
+  {g:"Before Bed", n:"Magnesium Glycinate 400 mg", s:"30–60 min before sleep"},
 ];
 
-const PREWK6 = {n:"Pre-Workout", t:"6–6:30 AM", main:"2 boiled eggs + small handful almonds", note:"Black coffee 30 min before gym · light & quick — don’t train on a full stomach", m:"200 kcal · 14g protein"};
-const PWBREAK = {n:"Post-Workout Breakfast", t:"8–9 AM", main:"4 whole eggs scrambled", sub:"Spinach + tomatoes + onions + 2 slices whole wheat toast", note:"Eat within 45 min of finishing gym — most important meal of the day", m:"450 kcal · 30g protein"};
-const SNACK_PM = {n:"Afternoon Snack", t:"4–5 PM", main:"20 almonds + 10 walnuts", sub:"Green tea (no sugar)", note:"Pre-portioned zip bag — grab & go", m:"180 kcal · 6g protein"};
-const BREAKFAST_LC = {n:"Breakfast", t:"7–8 AM", main:"4 whole eggs scrambled", sub:"Spinach + tomatoes + onions", note:"✕ No toast (low carb) · black coffee · rest day — normal timing", m:"320 kcal · 28g protein"};
-const SNACK_AM = {n:"Snack", t:"10–11 AM", main:"20 almonds + 10 walnuts", sub:"Green tea (no sugar)", note:"Pre-portioned zip bag", m:"180 kcal · 6g protein"};
-const VEG_COOK = "Steamed or pan-fried veggies: broccoli + bell peppers + carrots + spinach with garlic & olive oil";
+/* ---- meal building blocks (k = kcal, p = protein g) ---- */
+const PRE6 = {n:"Pre-Workout", t:"6:00 AM", main:"2 boiled eggs", sub:"Black coffee, 30 min before gym", note:"Boiled in bulk Sunday — grab and go", k:140, p:13};
+const MID_SHAKE = {n:"Mid-Morning", t:"11:00 AM", main:"1 scoop protein in water", sub:"Green tea or black coffee", note:"Higher protein per calorie than nuts — that is why it replaced them on most days", k:110, p:24};
+const SNACK_PM = {n:"Afternoon Snack", t:"4:30 PM", main:"2 boiled eggs + 15 g almonds", sub:"Green tea", note:"Keeps protein high and hunger down through the afternoon", k:227, p:16};
+const VEG_L = "300 g steamed or pan-fried veg: broccoli, peppers, carrots, mushrooms, spinach · 1 tsp oil";
+const VEG_D = "350 g steamed / roasted veg: broccoli, peppers, carrots, mushrooms, spinach";
+const PM_WALK = {n:"Evening Walk", t:"8:30 PM", main:"20 min easy walk", sub:"Outdoors or treadmill", note:"Burns ~150 kcal · free, zero recovery cost · also helps sleep", k:0, p:0, walk:true};
+const SCRAM = "3 whole eggs + 5 egg whites, scrambled";
+const BF_NOTE = "Within 45 min of the gym · egg whites from a carton are easiest · 1 TEASPOON oil, measured";
+const CHICKEN = "200 g RAW chicken breast, grilled";
+
+function mealsHigh(mid){
+  return [PRE6,
+    {n:"Post-Workout Breakfast", t:"8:30 AM", main:SCRAM, sub:"Spinach + tomato + onion + mushrooms · 2 slices wholewheat toast", note:BF_NOTE, k:475, p:50},
+    mid||MID_SHAKE,
+    {n:"Lunch", t:"1:00–2:00 PM", main:CHICKEN, sub:"45 g dry basmati (≈130 g cooked)", note:VEG_L, k:597, p:64},
+    SNACK_PM,
+    {n:"Dinner", t:"7:00–8:00 PM", main:CHICKEN, sub:VEG_D, note:"1 slice wholewheat toast · 1 tsp oil · fresh lemon on AFTER reheating", k:525, p:67},
+    PM_WALK];
+}
+function mealsMed(){
+  return [PRE6,
+    {n:"Post-Workout Breakfast", t:"8:30 AM", main:SCRAM, sub:"Spinach + tomato + onion + mushrooms · 1 slice wholewheat toast", note:BF_NOTE, k:405, p:47},
+    MID_SHAKE,
+    {n:"Lunch", t:"1:00–2:00 PM", main:CHICKEN, sub:"32 g dry basmati (≈92 g cooked)", note:VEG_L, k:552, p:64},
+    SNACK_PM,
+    {n:"Dinner", t:"7:00–8:00 PM", main:CHICKEN, sub:VEG_D, note:"No toast · 1 tsp oil · fresh lemon on AFTER reheating", k:455, p:64},
+    PM_WALK];
+}
+function mealsLow(){
+  return [
+    {n:"Pre-Workout Snack", t:"7:00 AM", main:"2 boiled eggs", sub:"Black coffee", note:"Rest day — normal timing", k:140, p:13},
+    {n:"Breakfast", t:"8:00 AM", main:SCRAM, sub:"Spinach + tomato + onion + mushrooms", note:"Rest day — no toast · 1 teaspoon oil, measured", k:335, p:44},
+    MID_SHAKE,
+    {n:"Lunch", t:"1:00–2:00 PM", main:CHICKEN, sub:"No rice — LOW CARB DAY", note:VEG_L, k:450, p:64},
+    {n:"Afternoon Snack", t:"4:30 PM", main:"2 boiled eggs", sub:"Green tea", note:"Low carb day — no nuts today", k:140, p:13},
+    {n:"Dinner", t:"7:00–8:00 PM", main:CHICKEN, sub:VEG_D, note:"No toast · 1 tsp oil · fresh lemon on AFTER reheating · load the plate with veg — volume is what gets you through this day", k:455, p:64},
+    PM_WALK];
+}
 
 const DAYS = {
-  1:{name:"Monday", focus:"Heavy Legs · Morning Gym", carb:"HIGH", hue:"#3B7DD8",
-    kcal:"2,000", burn:"3,000", p:"165g", c:"220g", f:"45g",
+  1:{name:"Monday", focus:"Legs · Morning Gym", carb:"HIGH", hue:"#3B7DD8",
     workout:[
-      {n:"Warm-Up", sr:"10 min", cue:"Treadmill walk + dynamic leg stretches — full range of motion"},
-      {n:"Barbell Back Squat", sr:"4 × 6-8", cue:"Heavy — 75-80% 1RM, chest up", rest:"90s"},
-      {n:"Romanian Deadlift", sr:"4 × 8-10", cue:"Feel hamstring stretch at bottom", rest:"90s"},
-      {n:"Leg Press", sr:"3 × 10-12", cue:"Full range of motion — don’t lock knees", rest:"60s"},
-      {n:"Walking Lunges", sr:"3 × 12 / leg", cue:"Hold dumbbells, keep torso upright", rest:"60s"},
-      {n:"Leg Curl (machine)", sr:"3 × 12-15", cue:"Slow eccentric — 3 sec down", rest:"45s"},
-      {n:"Calf Raises", sr:"4 × 20", cue:"Pause at top for 1 sec", rest:"30s"},
-      {n:"Plank", sr:"3 × 60 sec", cue:"Core tight, don’t let hips drop", rest:"30s"},
-      {n:"Cool-Down", sr:"5 min", cue:"Stretch quads, hamstrings, glutes — hold 30-45 sec each"},
-    ],
-    meals:[PREWK6, PWBREAK,
-      {n:"Lunch", t:"1–2 PM", main:"180g RAW chicken breast grilled (Marinade A)", sub:"¾ cup basmati rice", note:VEG_COOK + " · cool rice 15 min before eating", m:"550 kcal · 54g protein"},
-      SNACK_PM,
-      {n:"Dinner", t:"7–8 PM", main:"180g RAW chicken breast grilled (Marinade B)", sub:"Large steamed broccoli + roasted bell peppers + carrots + wilted spinach", note:"✓ 1 slice whole wheat toast (high carb day) · squeeze fresh lemon after reheating", m:"500 kcal · 54g protein"},
-    ],
+      {n:"Warm-Up", sr:"8 min", cue:"8 min bike + leg swings — hips moving before you load them"},
+      {n:"Barbell Back Squat", sr:"4 × 6-8", cue:"Heavy. 2 reps left in the tank every set", rest:"90s"},
+      {n:"Romanian Deadlift", sr:"3 × 8-10", cue:"Hamstring stretch. Bar close to the legs", rest:"90s"},
+      {n:"Leg Press", sr:"3 × 10-12", cue:"Full depth, never lock the knees", rest:"60s"},
+      {n:"Leg Curl", sr:"3 × 12-15", cue:"Slow 3-second lowering", rest:"45s"},
+      {n:"Calf Raises", sr:"3 × 20", cue:"Pause 1 sec at the top", rest:"30s"},
+      {n:"Plank", sr:"3 × 60 sec", cue:"Hips level, ribs down", rest:"30s"},
+      {n:"Cool-Down", sr:"5 min", cue:"Quads, hamstrings, glutes — hold 30–45 sec each"},
+      TREAD, WALK_PM],
+    meals:mealsHigh(), supps:SUPPS_GYM},
+
+  2:{name:"Tuesday", focus:"Push — Chest / Shoulders / Triceps", carb:"MEDIUM", hue:"#2E9E63",
+    workout:[
+      {n:"Warm-Up", sr:"8 min", cue:"5 min rower + band pull-aparts — warm the rotator cuffs properly"},
+      {n:"Barbell Bench Press", sr:"4 × 6-8", cue:"Controlled 2-sec descent. 2 in reserve", rest:"90s"},
+      {n:"Incline Dumbbell Press", sr:"3 × 10-12", cue:"Upper chest. Full stretch at the bottom", rest:"75s"},
+      {n:"Seated Overhead Press", sr:"3 × 8-10", cue:"Full lockout, ribs down", rest:"90s"},
+      {n:"Cable Lateral Raises", sr:"3 × 15", cue:"Slow. Traps burning means go lighter", rest:"45s"},
+      {n:"Tricep Rope Pushdown", sr:"3 × 15", cue:"Elbows pinned to the sides", rest:"45s"},
+      {n:"Overhead Tricep Extension", sr:"3 × 12", cue:"Full stretch at the top", rest:"45s"},
+      {n:"Hanging Leg Raises", sr:"3 × 15", cue:"No swinging", rest:"30s"},
+      {n:"Cool-Down", sr:"5 min", cue:"Chest and shoulder stretches"},
+      TREAD, WALK_PM],
+    meals:mealsMed(), supps:SUPPS_GYM},
+
+  3:{name:"Wednesday", focus:"Pull — Back / Biceps / Rear Delts", carb:"HIGH", hue:"#7A5CD6",
+    workout:[
+      {n:"Warm-Up", sr:"8 min", cue:"Band pull-aparts + scapular hangs — wake the lats up first"},
+      {n:"Pull-Ups (weighted if easy)", sr:"4 × 6-8", cue:"Full hang at the bottom, chin over the bar", rest:"90s"},
+      {n:"Barbell Bent-Over Row", sr:"4 × 8-10", cue:"Pull to the lower ribs. Torso still", rest:"90s"},
+      {n:"Seated Cable Row", sr:"3 × 12", cue:"Squeeze the shoulder blades fully", rest:"60s"},
+      {n:"Single-Arm Dumbbell Row", sr:"3 × 10 each", cue:"Full stretch at the bottom", rest:"60s"},
+      {n:"Face Pulls", sr:"3 × 15", cue:"High cable. Rear delts and cuff", rest:"45s"},
+      {n:"Barbell Curl", sr:"3 × 10-12", cue:"Strict. No swinging", rest:"45s"},
+      {n:"Hammer Curls", sr:"3 × 12", cue:"Neutral grip", rest:"45s"},
+      {n:"Cool-Down", sr:"5 min", cue:"Lat hang 30 sec + bicep stretches"},
+      TREAD, WALK_PM],
+    meals:mealsHigh(), supps:SUPPS_GYM},
+
+  4:{name:"Thursday", focus:"Rest + Abs · Hungriest Day", carb:"LOW", hue:"#B08D2E",
+    workout:[
+      {n:"Morning Walk", sr:"40–45 min", cue:"Outdoors, easy pace, 6% incline if on a treadmill · target 12,000 steps across the day"},
+      {n:"Abs Circuit — Round 1", sr:"1 round", cue:"Plank 60 s + Hollow Hold 45 s + Dead Bug ×12 — no rest inside the round", rest:"60s after"},
+      {n:"Abs Circuit — Round 2", sr:"1 round", cue:"Bicycle Crunch 20 ea + Leg Raises ×15 + Russian Twist ×20", rest:"60s after"},
+      {n:"Abs Circuit — Round 3", sr:"1 round", cue:"Cable Crunch ×20 + Side Plank 45 s each", rest:"60s after"},
+      {n:"Mobility", sr:"15 min", cue:"Hips, thoracic spine, hamstrings, shoulders — hold 45–60 sec each"},
+      {n:"Foam Rolling", sr:"10 min", cue:"Quads, IT band, upper back, lats — pause on the tight spots"},
+      WALK_PM],
+    meals:mealsLow(), supps:SUPPS_REST},
+
+  5:{name:"Friday", focus:"Shoulders & Arms", carb:"MEDIUM", hue:"#C74B3F",
+    workout:[
+      {n:"Warm-Up", sr:"8 min", cue:"Band lateral raises + face pulls — do not skip this one"},
+      {n:"Seated Dumbbell Shoulder Press", sr:"4 × 8-10", cue:"Heavy. Full lockout", rest:"90s"},
+      {n:"Cable Lateral Raises", sr:"4 × 15", cue:"Strict, no swing. Light is fine", rest:"45s"},
+      {n:"Rear Delt Fly (pec deck reversed)", sr:"3 × 15", cue:"Machine, not dumbbells. Elbows bent and locked", rest:"45s"},
+      {n:"EZ Bar Curl", sr:"3 × 10-12", cue:"Supinate fully at the top", rest:"60s"},
+      {n:"Incline Dumbbell Curl", sr:"3 × 12", cue:"Full stretch at the bottom", rest:"45s"},
+      {n:"Skull Crushers", sr:"3 × 10-12", cue:"Elbows fixed, lower to the forehead", rest:"60s"},
+      {n:"Decline Crunches", sr:"3 × 20", cue:"Slow and controlled", rest:"30s"},
+      {n:"Cool-Down", sr:"5 min", cue:"Shoulder and arm stretches"},
+      TREAD, WALK_PM],
+    meals:mealsMed(), supps:SUPPS_GYM},
+
+  6:{name:"Saturday", focus:"Full Body Strength · No HIIT", carb:"HIGH", hue:"#D6762B",
+    workout:[
+      {n:"Warm-Up", sr:"8 min", cue:"5 min bike + dynamic full body"},
+      {n:"Barbell Deadlift", sr:"4 × 5", cue:"Heavy but clean. Stop the moment the back rounds", rest:"2 min"},
+      {n:"Pull-Ups", sr:"3 × 8", cue:"Superset with the push-ups below", rest:"60s"},
+      {n:"Dumbbell Push-Up to Row", sr:"3 × 10", cue:"Chest and back together", rest:"60s"},
+      {n:"Goblet Squat", sr:"3 × 15", cue:"Lighter, higher rep", rest:"45s"},
+      {n:"Dumbbell Shoulder Press", sr:"3 × 12", cue:"Moderate weight", rest:"60s"},
+      {n:"Abs Finisher", sr:"3 rounds", cue:"Plank 60 s + Leg Raises ×15 + V-Ups ×15", rest:"30s"},
+      {n:"Cool-Down", sr:"10 min", cue:"Full body stretch + foam roll"},
+      {...TREAD, cue:"Treadmill 3.0 mph at 8% incline AFTER weights · HIIT stays out until 85–88 kg (too much joint load)"},
+      WALK_PM],
+    meals:mealsHigh({n:"Mid-Morning", t:"11:00 AM", main:"20 g almonds + 10 g walnuts", sub:"Green tea, no sugar", note:"Pre-portioned zip bag from Sunday prep", k:180, p:5}),
     supps:SUPPS_GYM},
 
-  2:{name:"Tuesday", focus:"Push — Chest / Shoulders / Triceps · Morning Gym", carb:"MEDIUM", hue:"#2E9E63",
-    kcal:"1,750", burn:"3,000", p:"175g", c:"150g", f:"50g",
+  0:{name:"Sunday", focus:"Rest · Meal Prep · Weigh-In", carb:"LOW", hue:"#5A6B85",
     workout:[
-      {n:"Warm-Up", sr:"8 min", cue:"Rowing machine + arm circles + band pull-aparts — warm the rotator cuffs"},
-      {n:"Barbell Bench Press", sr:"4 × 6-8", cue:"Heavy — controlled 2 sec descent", rest:"90s"},
-      {n:"Incline Dumbbell Press", sr:"3 × 10-12", cue:"Upper chest focus — full stretch", rest:"75s"},
-      {n:"Overhead Shoulder Press", sr:"4 × 8-10", cue:"Barbell or dumbbells — full lockout", rest:"90s"},
-      {n:"Cable Lateral Raises", sr:"3 × 15", cue:"Slow — feel the side delt burn", rest:"45s"},
-      {n:"Dumbbell Front Raises", sr:"3 × 12", cue:"Alternate arms — controlled", rest:"45s"},
-      {n:"Tricep Rope Pushdown", sr:"3 × 15", cue:"Elbows fixed at sides — spread rope at bottom", rest:"45s"},
-      {n:"Overhead Tricep Extension", sr:"3 × 12", cue:"Full stretch at top — feel the long head", rest:"45s"},
-      {n:"Hanging Leg Raises", sr:"3 × 15", cue:"Control the swing — no momentum", rest:"30s"},
-      {n:"Cool-Down", sr:"5 min", cue:"Chest + shoulder stretches — door frame stretch for chest"},
-    ],
-    meals:[PREWK6, PWBREAK,
-      {n:"Lunch", t:"1–2 PM", main:"180g RAW chicken breast grilled (Marinade B)", sub:"½ cup basmati rice (medium day — reduced)", note:VEG_COOK, m:"500 kcal · 54g protein"},
-      SNACK_PM,
-      {n:"Dinner", t:"7–8 PM", main:"180g RAW chicken breast grilled (Marinade C)", sub:"Large steamed broccoli + roasted bell peppers + carrots + wilted spinach", note:"✕ No bread (medium carb day) · squeeze fresh lemon after reheating", m:"420 kcal · 54g protein"},
-    ],
-    supps:SUPPS_GYM},
-
-  3:{name:"Wednesday", focus:"Pull — Back / Biceps / Rear Delts · Morning Gym", carb:"HIGH", hue:"#7A5CD6",
-    kcal:"2,000", burn:"3,000", p:"165g", c:"220g", f:"45g",
-    workout:[
-      {n:"Warm-Up", sr:"8 min", cue:"Band pull-aparts + scapular retractions + light rows — activate lats & rear delts"},
-      {n:"Weighted Pull-Ups", sr:"4 × 6-8", cue:"Add weight if bodyweight is easy", rest:"90s"},
-      {n:"Barbell Bent-Over Row", sr:"4 × 8-10", cue:"Chest to bar — heavy, squeeze at top", rest:"90s"},
-      {n:"Seated Cable Row", sr:"3 × 12", cue:"Squeeze shoulder blades together fully", rest:"60s"},
-      {n:"Single-Arm Dumbbell Row", sr:"3 × 10 / side", cue:"Full stretch at bottom — heavy", rest:"60s"},
-      {n:"Face Pulls (cable)", sr:"3 × 15", cue:"Rear delt + rotator cuff — high cable", rest:"45s"},
-      {n:"Barbell Bicep Curl", sr:"3 × 10-12", cue:"No swinging — strict form", rest:"45s"},
-      {n:"Hammer Curls", sr:"3 × 12", cue:"Neutral grip — targets brachialis", rest:"45s"},
-      {n:"Cable Crunches", sr:"3 × 20", cue:"Round the back fully — feel the abs", rest:"30s"},
-      {n:"Cool-Down", sr:"5 min", cue:"Lat + bicep stretches — hang from bar 30 sec for lat stretch"},
-    ],
-    meals:[PREWK6, PWBREAK,
-      {n:"Lunch", t:"1–2 PM", main:"180g RAW venison ground meat pan fried", sub:"¾ cup basmati rice", note:VEG_COOK + " · cool rice 15 min", m:"520 kcal · 56g protein"},
-      SNACK_PM,
-      {n:"Dinner", t:"7–8 PM", main:"180g RAW chicken breast grilled (Marinade A)", sub:"Large steamed broccoli + roasted bell peppers + carrots + wilted spinach", note:"✓ 1 slice whole wheat toast (high carb day) · squeeze lemon after reheating", m:"500 kcal · 54g protein"},
-    ],
-    supps:SUPPS_GYM},
-
-  4:{name:"Thursday", focus:"Active Recovery + Abs · Rest Day", carb:"LOW", hue:"#B08D2E",
-    kcal:"1,550", burn:"2,700", p:"185g", c:"80g", f:"55g",
-    workout:[
-      {n:"Morning Walk", sr:"45–60 min", cue:"Outdoors — 8,000+ steps · easy pace, fasted if possible"},
-      {n:"Abs Circuit — Round 1", sr:"1 round", cue:"Plank 60s + Hollow body hold 45s + Dead bug ×12 — no rest between exercises", rest:"60s after"},
-      {n:"Abs Circuit — Round 2", sr:"1 round", cue:"Bicycle crunches ×20 each + Leg raises ×15 + Russian twists ×20", rest:"60s after"},
-      {n:"Abs Circuit — Round 3", sr:"1 round", cue:"Cable crunch ×20 + Ab wheel rollout ×10 + Side plank 45s each", rest:"60s after"},
-      {n:"Mobility Work", sr:"15 min", cue:"Hip flexors + thoracic spine + hamstrings + shoulder capsule · hold 30–60s each"},
-      {n:"Foam Rolling", sr:"10 min", cue:"Quads + IT band + upper back + lats — slow pressure, find tight spots"},
-    ],
-    meals:[BREAKFAST_LC, SNACK_AM,
-      {n:"Lunch", t:"1–2 PM", main:"180g RAW chicken breast grilled (Marinade C)", sub:"✕ No rice (low carb day)", note:"Large steamed or pan-fried veggies with garlic, olive oil & lemon", m:"380 kcal · 54g protein"},
-      {n:"Snack", t:"4–5 PM", main:"2 boiled eggs + extra handful almonds", sub:"Green tea", note:"Low carb days feel harder — this keeps hunger away", m:"220 kcal · 16g protein"},
-      {n:"Dinner", t:"7–8 PM", main:"180g RAW venison ground meat pan fried", sub:"Large steamed broccoli + roasted bell peppers + carrots + wilted spinach", note:"✕ No bread — extra veggies to fill up · squeeze lemon", m:"420 kcal · 58g protein"},
-      {n:"Optional", t:"9 PM", main:"1 scoop egg white protein in water", note:"Only if protein below 160g — helps hit the 185g target", m:"110 kcal · 24g protein"},
-    ],
-    supps:SUPPS_REST},
-
-  5:{name:"Friday", focus:"Shoulders / Arms · Morning Gym", carb:"MEDIUM", hue:"#C74B3F",
-    kcal:"1,750", burn:"3,000", p:"175g", c:"150g", f:"50g",
-    workout:[
-      {n:"Warm-Up", sr:"8 min", cue:"Band lateral raises + face pulls + shoulder circles — warm rotator cuffs thoroughly"},
-      {n:"Seated Dumbbell Shoulder Press", sr:"4 × 8-10", cue:"Heavy — full overhead lockout", rest:"90s"},
-      {n:"Arnold Press", sr:"3 × 10-12", cue:"Full rotation — start palms in, end palms out", rest:"75s"},
-      {n:"Cable Lateral Raises", sr:"4 × 15", cue:"Strict — no body swing at all", rest:"45s"},
-      {n:"Rear Delt Fly", sr:"3 × 15", cue:"Squeeze at full extension — feel rear delt", rest:"45s"},
-      {n:"EZ Bar Bicep Curl", sr:"4 × 10-12", cue:"Supinate fully at top", rest:"60s"},
-      {n:"Incline Dumbbell Curl", sr:"3 × 12", cue:"Full stretch at bottom — feel the long head", rest:"45s"},
-      {n:"Skull Crushers (EZ bar)", sr:"4 × 10-12", cue:"Elbows fixed — lower to forehead controlled", rest:"60s"},
-      {n:"Tricep Dips (bodyweight)", sr:"3 × 15", cue:"Full lockout at top — lean forward slightly", rest:"45s"},
-      {n:"Decline Crunches", sr:"3 × 20", cue:"Slow and controlled — full crunch", rest:"30s"},
-      {n:"Cool-Down", sr:"5 min", cue:"Cross-body shoulder stretch + tricep overhead"},
-    ],
-    meals:[PREWK6, PWBREAK,
-      {n:"Lunch", t:"1–2 PM", main:"180g RAW chicken breast grilled (Marinade B)", sub:"½ cup basmati rice (medium day — reduced)", note:VEG_COOK, m:"500 kcal · 54g protein"},
-      SNACK_PM,
-      {n:"Dinner", t:"7–8 PM", main:"180g RAW venison ground meat pan fried", sub:"Large steamed broccoli + roasted bell peppers + carrots + wilted spinach", note:"✕ No bread (medium carb day) · squeeze lemon after reheating", m:"420 kcal · 58g protein"},
-    ],
-    supps:SUPPS_GYM},
-
-  6:{name:"Saturday", focus:"Full Body / HIIT · Vegetarian Day · Morning Gym", carb:"HIGH", hue:"#D6762B",
-    kcal:"1,950", burn:"3,050", p:"161g", c:"210g", f:"50g",
-    workout:[
-      {n:"Warm-Up", sr:"8 min", cue:"5 min jump rope + full-body dynamic stretches — full range of motion"},
-      {n:"Barbell Deadlift", sr:"4 × 5", cue:"Heavy — max effort, brace core hard", rest:"2 min"},
-      {n:"Weighted Pull-Ups", sr:"3 × 8", cue:"Superset with push-up to row below", rest:"60s"},
-      {n:"Dumbbell Push-Up to Row", sr:"3 × 10", cue:"Compound — chest + back together", rest:"60s"},
-      {n:"Goblet Squat", sr:"3 × 15", cue:"Light-medium — higher rep, feel the burn", rest:"45s"},
-      {n:"HIIT Circuit × 4 rounds", sr:"4 rounds", cue:"Burpees ×10 + Jump squats ×15 + Mountain climbers ×20 + Push-ups ×15 · no rest within round", rest:"90s between"},
-      {n:"Abs Finisher × 3 rounds", sr:"3 rounds", cue:"Plank 60s + Leg raises ×15 + V-ups ×15 — no excuses", rest:"30s between"},
-      {n:"Cool-Down", sr:"10 min", cue:"Full body stretch + foam roll — hold 30-45 sec each"},
-    ],
+      {n:"Weigh-In", sr:"2 min", cue:"Morning, after the bathroom, before eating. Log it in the Plan tab — the ONLY weigh-in of the week"},
+      {n:"Waist Measurement", sr:"2 min", cue:"Every second Sunday · at the navel, standing relaxed, tape snug"},
+      {n:"Weekly 2-Minute Check", sr:"2 min", cue:"Run the Safety Rails checklist (Plan tab): weight trend, waist, lifts, sleep, mood"},
+      {n:"Morning Walk", sr:"30–40 min", cue:"Easy, 3–5% incline · recovery pace only"},
+      {n:"Mobility + Foam Roll", sr:"25 min", cue:"Full body flow — hold 45–60 sec each"},
+      {n:"MEAL PREP", sr:"70 min", cue:"Grill chicken (2 marinades) + cook rice + roast veg tray + boil 14 eggs + portion nuts · covers Mon–Wed"},
+      WALK_PM],
     meals:[
-      {n:"Pre-Workout", t:"6–6:30 AM", main:"2 boiled eggs + small handful almonds", note:"Black coffee 30 min before gym · light & quick — don’t train on a full stomach", m:"200 kcal · 14g protein"},
-      {n:"Post-Workout Breakfast", t:"8–9 AM", main:"4 whole eggs scrambled", sub:"Spinach + tomatoes + onions + 2 slices whole wheat toast", note:"Eat within 45 min of finishing HIIT", m:"450 kcal · 30g protein"},
-      {n:"Lunch", t:"1–2 PM", main:"150g firm tofu — pan fried crispy", sub:"¾ cup basmati rice + steamed broccoli + bell peppers + spinach", note:"Press tofu 15 min → fry on HIGH heat 4 min each side → garlic + paprika + cumin + lemon · cool rice 15 min", m:"550 kcal · 38g protein"},
-      {n:"Afternoon Snack", t:"4–5 PM", main:"20 almonds + 10 walnuts + 1 tbsp pumpkin seeds", sub:"Green tea (no sugar)", note:"Pre-portioned zip bag", m:"200 kcal · 9g protein"},
-      {n:"Dinner", t:"7–8 PM", main:"1 cup cooked lentils or chickpeas", sub:"Large steamed broccoli + roasted bell peppers + carrots + wilted spinach", note:"Season: garlic + cumin + paprika + olive oil + lemon · ✓ 1 slice whole wheat toast (high carb day)", m:"520 kcal · 22g protein"},
-      {n:"Evening", t:"9 PM", main:"1 scoop egg white protein in water", note:"Always take on Saturdays — fills protein gap from skipping meat", m:"110 kcal · 24g protein"},
-    ],
-    supps:SUPPS_SAT},
-
-  0:{name:"Sunday", focus:"Rest + Meal Prep", carb:"LOW", hue:"#5A6B85",
-    kcal:"1,550", burn:"2,650", p:"185g", c:"80g", f:"55g",
-    workout:[
-      {n:"Morning Walk", sr:"30–45 min", cue:"Easy walk — light movement only, no intensity"},
-      {n:"Mobility & Stretching", sr:"20 min", cue:"Full body flow — hips, hamstrings, thoracic, shoulders · hold 45–60s each"},
-      {n:"Foam Rolling", sr:"10 min", cue:"Full body — quads, lats, upper back, calves · slow pressure on tight spots"},
-      {n:"Meal Prep Session", sr:"60–70 min", cue:"Grill chicken (2 marinades) + cook rice + roast veggies + boil eggs + chop veggies — covers Mon–Wed meals"},
-      {n:"Recovery", sr:"—", cue:"Legs up wall 10 min + cold shower (optional) · priority tonight: 8 hrs sleep"},
-    ],
-    meals:[BREAKFAST_LC, SNACK_AM,
-      {n:"Lunch", t:"1–2 PM", main:"180g RAW chicken breast grilled (any marinade)", sub:"✕ No rice (low carb day)", note:"Large steamed or pan-fried veggies with garlic, olive oil & lemon", m:"380 kcal · 54g protein"},
-      {n:"Snack", t:"4 PM", main:"2 boiled eggs + extra almonds", sub:"Green tea", note:"During or after meal prep session", m:"220 kcal · 16g protein"},
-      {n:"Dinner", t:"7–8 PM", main:"180g RAW venison ground meat pan fried", sub:"Large steamed broccoli + roasted bell peppers + carrots + wilted spinach", note:"✕ No bread (low carb day) · squeeze lemon · then relax & sleep well", m:"420 kcal · 58g protein"},
-      {n:"Optional", t:"9 PM", main:"1 scoop egg white protein in water", note:"Only if protein below 160g — useful on low carb days", m:"110 kcal · 24g protein"},
-    ],
+      {n:"Pre-Workout Snack", t:"7:00 AM", main:"2 boiled eggs", sub:"Black coffee", note:"Rest day — normal timing", k:140, p:13},
+      {n:"Breakfast", t:"8:00 AM", main:SCRAM, sub:"Spinach + tomato + onion + mushrooms", note:"Rest day — no toast · 1 teaspoon oil, measured", k:335, p:44},
+      MID_SHAKE,
+      {n:"Lunch", t:"1:00–2:00 PM", main:CHICKEN, sub:"No rice — LOW CARB DAY", note:VEG_L, k:450, p:64},
+      {n:"Afternoon Snack", t:"4:30 PM", main:"2 boiled eggs", sub:"Green tea", note:"Low carb day — no nuts today", k:140, p:13},
+      {n:"Dinner", t:"7:00–8:00 PM", main:CHICKEN, sub:VEG_D, note:"No toast · 1 tsp oil · fresh lemon on AFTER reheating · prep done — sleep is the priority tonight", k:455, p:64},
+      PM_WALK],
     supps:SUPPS_REST},
 };
 
 const CARB_COLORS = {HIGH:"#3BD584", MEDIUM:"#E8B93E", LOW:"#E86A5E"};
-const NON_NEG = ["Drink 3–4L water", "Zero liquid calories"];
+const NON_NEG = ["Drink 3–4 L water", "12,000 steps", "7–8 hrs sleep", "Protein 210 g minimum", "Meat weighed RAW", "Oil measured by teaspoon"];
 const DAY_ORDER = [1,2,3,4,5,6,0];
 const DAY_LETTERS = {1:"M",2:"T",3:"W",4:"T",5:"F",6:"S",0:"S"};
 
-/* ================= STATE ================= */
-const todayIdx = new Date().getDay();
+/* ---- Safety rails ---- */
+const SIGNALS = [
+  {s:"Strength dropping 2 weeks running", spot:"Same lift, same reps, less weight — twice in a row", means:"You are losing muscle, not just fat", act:"Take a maintenance week NOW. Do not wait for the scheduled one"},
+  {s:"Waist stalled 3+ weeks", spot:"Tape unchanged while you are on plan", means:"Metabolic adaptation, or intake has drifted", act:"First check oil and portions for a week. If genuinely stalled, take a break week"},
+  {s:"Sleep broken 5+ nights", spot:"Waking at 3–4 am, or under 6 hrs", means:"Cortisol is elevated — the hormone that eats muscle", act:"Raise calories by 200/day for a week. Sleep comes before deficit"},
+  {s:"Resting heart rate up 5+ bpm", spot:"Whoop will show the trend clearly", means:"Under-recovery. Classic over-reaching sign", act:"Drop to 3 training days for one week. Keep the diet"},
+  {s:"Dreading the gym 3+ sessions", spot:"You know this one when it happens", means:"The exact feeling that preceded the last 6-week layoff", act:"Deload week: same exercises, 60% loads. Do not push through it"},
+  {s:"Losing more than 1.2 kg/week", spot:"Weekly average, not a single reading", means:"Too fast. Muscle is going with the fat", act:"Add 200 kcal/day. Faster is not better past this point"},
+  {s:"Feeling faint, cold, or foggy", spot:"Light-headed standing up, constantly cold", means:"Deficit too deep for your current output", act:"Raise calories. This is not toughness, it is a warning"},
+];
+const SUNDAY_CHECK = [
+  {c:"Weight (7-day trend)", h:"Down 0.8–1.1 kg", w:"Down more than 1.2, or flat 3 weeks"},
+  {c:"Waist (every 2 weeks)", h:"Down 0.4–0.6 in", w:"No change in 3 weeks"},
+  {c:"Main lifts", h:"Holding or climbing", w:"Dropping two weeks running"},
+  {c:"Sleep", h:"7–8 hrs, waking rested", w:"Under 6.5 hrs or broken sleep"},
+  {c:"Mood and drive", h:"Normal, training feels fine", w:"Dreading sessions, irritable, flat"},
+];
+const MX_RULES = [
+  ["Calories","Eat ~2,900/day for 7 days — maintenance, not a free-for-all. Same foods, bigger portions."],
+  ["Training","Keep training normally, full loads. You often hit PRs in these weeks."],
+  ["Carbs","Raise carbs, keep protein and fat the same. Carbs refill glycogen and reset leptin."],
+  ["The scale","Will rise 1–1.5 kg. Ignore it completely — it is gone 4 days after the break ends."],
+  ["Why bother","Resets hunger hormones, restores training output, prevents burnout. Skipping it is the single most common way long cuts fail."],
+];
+const PROTECT = [
+  ["1. Protein 210–225 g daily","Every single day, no exceptions. At a steep deficit this is non-negotiable — miss it and the deficit eats muscle instead of fat."],
+  ["2. Heavy compound lifting","Keep the weight on the bar. Light weights and high reps do NOT preserve strength in a deficit. Drop volume if needed."],
+  ["3. Do not add cardio","2 walks, that is it. Piling on cardio in a deficit is how people end up skinny-fat. Walking is free; running is not."],
+];
+
+/* ---- Travel & social ---- */
+const MODES = [
+  {m:"HOLD", use:"Trip of 3–10 days, festive week", kcal:"Maintenance ~2,900", what:"Protein at every meal, 12,000 steps, 2 short gym sessions if there is a gym. Drink what you want, do not count.", cost:"Zero — same weight on return"},
+  {m:"LIGHT CUT", use:"Trip where you control most meals", kcal:"~2,400", what:"Breakfast and lunch from the plan, dinner free. Keep both walks.", cost:"Loses 0.3 kg/wk instead of 1.0"},
+  {m:"ONE NIGHT", use:"Single party, wedding, dinner out", kcal:"Normal day + one big meal", what:"Protein before you go. One plate. No rice or toast elsewhere that day. Add 20 min to the evening walk.", cost:"Nothing. Scale up 1–2 kg for 3 days — water"},
+  {m:"FULL OFF", use:"Illness, injury, emergency", kcal:"Whatever is needed", what:"Eat. Rest. No tracking, no guilt.", cost:"Resume at the intro block"},
+];
+const RETURN = [
+  ["Set the restart date before you leave","In your calendar. ‘The day after I land’ — not ‘when I feel ready’."],
+  ["Shop the day you get back","Empty fridge is the number one reason day 1 becomes week 3."],
+  ["Trip under 7 days","Resume the full plan immediately, no ramp."],
+  ["Trip 7–21 days","Resume the diet immediately, training at 85% for one week."],
+  ["Over 3 weeks off","Run the intro block again — two full-body sessions first."],
+  ["Do not weigh for 4 days after","You will be up 2–4 kg from sodium and travel. It is water."],
+];
+const PARTY = [
+  ["Eat 3 boiled eggs before you leave","Arriving hungry turns one plate into three."],
+  ["Protein first, always","Grilled chicken, kebabs, tandoori, eggs. Fill the plate before anything else."],
+  ["One plate, no seconds","Highest-leverage rule at any buffet."],
+  ["Whisky neat or with soda water","~70 kcal a shot. Mixers double or triple it. 2–3 drinks, not 6."],
+  ["Skip the bread and dessert, not the main","The main is the meal. The extras are 600 kcal nobody remembers."],
+  ["Walk 30 min the next morning","Clears the water faster and resets the day."],
+];
+
+/* ---- Grocery ---- */
+const GROCERY = [
+  {g:"Protein", i:[["Chicken breast, skinless","2.8 kg","200 g raw × 2 meals × 7 days"],["Eggs, large","42 (3.5 dozen)","6 per day across pre-workout, breakfast and snack"],["Liquid egg whites","1.5 L carton","5 whites at breakfast daily — cheapest protein without calories"],["Protein powder","1 tub","1 scoop most days. Egg white or whey isolate"]]},
+  {g:"Carbs", i:[["Basmati rice","400 g","45 g dry on high days, 32 g on medium"],["Wholewheat bread","1 loaf","Check label: 70–80 kcal a slice. Over 90 and the numbers shift"]]},
+  {g:"Vegetables", i:[["Broccoli","1.2 kg","Fresh crowns, not frozen"],["Bell peppers","9–10",""],["Mushrooms","600 g","Nearly free calories and very filling — use generously"],["Carrots","7–8",""],["Baby spinach","2 large bags","Fresh, not frozen chopped"],["Tomatoes","12–14",""],["Cucumber","3–4",""],["Yellow onions","7–8",""],["Garlic","2 bulbs",""]]},
+  {g:"Fats", i:[["Almonds, raw unsalted","150 g","Reduced — protein shake replaced nuts most mornings"],["Walnuts","80 g",""],["Olive oil","1 bottle","MEASURE IT. 1 tsp per pan — this was the hidden 300 kcal/day last run"]]},
+  {g:"Pantry", i:[["Lemons","7–8",""],["Salt, black pepper","stock",""],["Cumin, smoked paprika, turmeric","stock","Marinade base"],["Chilli flakes, dried oregano","stock",""],["Bay leaves","small pack",""],["Coffee","1 pack",""],["Green tea","1 box",""]]},
+  {g:"Supplements", i:[["Creatine monohydrate","20 g × 5 days, then 5 g","Load it. Thorne or BulkSupplements"],["Protein powder","1 scoop daily","Part of the plan, not a backup — the protein target needs it"],["Magnesium glycinate","400 mg before bed","Thorne or NOW. Glycinate, never oxide"],["Vitamin D3 + K2","5,000 IU + 100 mcg","Transparent Labs or Sports Research"],["Omega 3 fish oil","2 softgels with dinner","Nordic Naturals Ultimate Omega, ~1,100 mg EPA/DHA"],["Zinc","25 mg with dinner","Thorne picolinate. Never over 40 mg/day"],["Ashwagandha","500 mg","Blunts cortisol. Skip if on thyroid meds"]]},
+];
+
+/* ================= HELPERS / STATE ================= */
+const $ = s => document.querySelector(s);
+const DAY_MS = 86400000;
+const sod = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const NOW = new Date();
+const TODAY = sod(NOW);
+const todayIdx = NOW.getDay();
 let viewIdx = todayIdx;
 let tab = "workout";
 
+function ymd(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function fmtD(d){ return d.toLocaleDateString("en-US",{month:"short", day:"numeric"}); }
+function daysBetween(a,b){ return Math.round((sod(b)-sod(a))/DAY_MS); }
+
+function phaseFor(d){
+  d = sod(d);
+  if(d < PLAN.start) return {pre:true};
+  for(let i=0;i<PHASES.length;i++){ if(d>=PHASES[i].a && d<=PHASES[i].b) return {...PHASES[i], idx:i}; }
+  return {...PHASES[PHASES.length-1], idx:PHASES.length-1};
+}
+function weekNum(d){ d = sod(d); if(d < PLAN.week1) return 0; return Math.floor(daysBetween(PLAN.week1, d)/7)+1; }
+
+/* safe storage */
+function lsGet(k, fb){ try{ const v = localStorage.getItem(k); return v==null ? fb : JSON.parse(v); }catch(e){ return fb; } }
+function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+
 function weekKey(){
-  // Key = the date of this week's Monday, so all checks clear every Monday
   const d = new Date();
   const monday = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7));
   return monday.getFullYear() + "-" + (monday.getMonth()+1) + "-" + monday.getDate();
 }
 function storeKey(dayIdx){ return "fitday:" + weekKey() + ":" + dayIdx; }
-function loadChecks(dayIdx){
-  try{ return new Set(JSON.parse(localStorage.getItem(storeKey(dayIdx)) || "[]")); }
-  catch(e){ return new Set(); }
-}
-function saveChecks(dayIdx, set){
-  localStorage.setItem(storeKey(dayIdx), JSON.stringify([...set]));
-}
+function loadChecks(dayIdx){ return new Set(lsGet(storeKey(dayIdx), [])); }
+function saveChecks(dayIdx, set){ lsSet(storeKey(dayIdx), [...set]); }
 
-/* ================= RENDER ================= */
-const $ = s => document.querySelector(s);
+/* effective targets for the viewed day (maintenance weeks override the deficit) */
+function dayTargets(idx){
+  const t = TARGETS[DAYS[idx].carb];
+  const ph = phaseFor(TODAY);
+  if(ph.mx) return {kcal:2900, p:t.p, c:t.c+90, f:t.f+10, mx:true};
+  return {...t, mx:false};
+}
+function mealsTotals(meals){ return meals.reduce((a,m)=>({k:a.k+m.k, p:a.p+m.p}), {k:0,p:0}); }
 
+/* ================= RENDER: top ================= */
 function setAccent(hue){
   document.documentElement.style.setProperty("--accent", hue);
   document.documentElement.style.setProperty("--accent-soft", hue + "22");
@@ -486,6 +694,50 @@ function renderDayStrip(){
   });
 }
 
+function currentKg(){
+  const log = lsGet("fitday:log", []).slice().sort((a,b)=>a.d<b.d?-1:1);
+  return log.length ? log[log.length-1].w : PLAN.startKg;
+}
+
+function renderMission(){
+  const ph = phaseFor(TODAY);
+  const el = $("#mission");
+  const toGo = daysBetween(TODAY, PLAN.goal);
+  const kg = currentKg();
+  const frac = Math.max(0, Math.min(1, (PLAN.startKg - kg) / (PLAN.startKg - PLAN.targetKg)));
+  const C = 2*Math.PI*22;
+  let m1, m2, m3;
+  if(ph.pre){ m1="Starts "+fmtD(PLAN.start); m2="Six-Pack Plan"; m3=daysBetween(TODAY, PLAN.start)+" days to go"; }
+  else {
+    const wk = weekNum(TODAY);
+    m1 = (wk===0 ? "Intro block" : "Week "+wk) + " · " + ph.wk;
+    m2 = ph.n;
+    m3 = toGo > 0 ? toGo + " days to go · " + kg.toFixed(1) + " kg now" : "Six-pack target date reached · " + kg.toFixed(1) + " kg";
+  }
+  el.innerHTML = `
+    <div class="mring">
+      <svg viewBox="0 0 54 54"><circle class="bgc" cx="27" cy="27" r="22"/><circle class="fgc" cx="27" cy="27" r="22" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-frac)}"/></svg>
+      <b>${Math.round(frac*100)}%</b>
+    </div>
+    <div class="mtxt"><div class="m1">${m1}</div><div class="m2">${m2}</div><div class="m3">${m3}</div></div>
+    <div class="mgo">›</div>`;
+}
+
+function renderBanners(){
+  const ph = phaseFor(TODAY);
+  const out = [];
+  const D = TODAY;
+  if(ph.mx) out.push(`<div class="banner good"><b>Maintenance week.</b> Eat ~2,900 kcal/day, keep training at full loads. The scale will rise 1–1.5 kg — ignore it. Meal targets below are scaled up; keep protein at 210 g+.</div>`);
+  if(D >= new Date(2026,11,24) && D <= new Date(2027,0,1)) out.push(`<div class="banner warn"><b>Holiday window (24 Dec – 1 Jan).</b> Pick HOLD or ONE NIGHT now — and write the restart date in your calendar. Open the Plan tab → Travel &amp; Social.</div>`);
+  if(daysBetween(PLAN.start, D) >= 0 && daysBetween(PLAN.start, D) <= 2){
+    const intro = ["FULL BODY A — squat, bench, barbell row, plank · 3 × 10–12 at 70%","FULL BODY B — light deadlift, overhead press, pull-ups, abs · 3 sets at 75%","REST. Meal prep. WEIGH IN + waist. Log it in the Plan tab."][daysBetween(PLAN.start, D)];
+    out.push(`<div class="banner"><b>Intro block · Day ${daysBetween(PLAN.start, D)+1}.</b> ${intro}<br>Creatine loading: 20 g today, split 4 × 5 g in water for 5 days, then 5 g/day. Full 5-day split starts Mon 7 Dec.</div>`);
+  } else if(D >= PLAN.week1 && D < new Date(2026,11,14)) out.push(`<div class="banner"><b>Week 1 — loads at 85%.</b> Full loads from Mon 14 Dec. Add weight only when the last set finishes with 2 reps still in the tank.</div>`);
+  else if(D >= new Date(2026,11,14) && D < new Date(2026,11,21)) out.push(`<div class="banner"><b>Full loads.</b> Add weight only when the last set finishes with 2 reps still in the tank.</div>`);
+  if(todayIdx===0 && !ph.pre) out.push(`<div class="banner warn"><b>Sunday = weigh-in + 2-minute check.</b> Log it in Plan → Tracker, then run the Safety Rails check.</div>`);
+  $("#banners").innerHTML = out.slice(0,1).join("");
+}
+
 function renderHero(){
   const d = DAYS[viewIdx];
   const isToday = viewIdx===todayIdx;
@@ -497,10 +749,10 @@ function renderHero(){
     <h1>${d.name}</h1>
     <div class="focus">${d.focus}</div>
     <div class="macros">
-      ${ringTile("cal", d.hue, d.burn, "burn")}
+      ${ringTile("cal", d.hue, "~2,950", "burn")}
       ${ringTile("slp", "#7A5CD6", "8 hr", "sleep")}
       ${ringTile("rec", "#8DA0B8", "–", "recovery")}
-      ${ringTile("step", "#3BD584", "8,000", "steps")}
+      ${ringTile("step", "#3BD584", "12,000", "steps")}
     </div>`;
   updateLive();
 }
@@ -516,7 +768,7 @@ function ringTile(id, color, val, label){
   </div>`;
 }
 
-/* ---------- live tiles: calories eaten, sleep + steps from Whoop ---------- */
+/* ---------- live tiles from Whoop ---------- */
 let WHOOP = null;
 function loadWhoop(){
   fetch("./whoop.json?t=" + Date.now(), {cache:"no-store"})
@@ -532,7 +784,6 @@ function setRing(id, frac){
   const el = document.getElementById(id + "Ring");
   if(el) el.style.strokeDashoffset = 100 * (1 - Math.min(1, Math.max(0, frac)));
 }
-
 function sizeRings(){
   document.querySelectorAll(".tilering").forEach(svg=>{
     const w = svg.parentElement.clientWidth, h = svg.parentElement.clientHeight;
@@ -542,33 +793,50 @@ function sizeRings(){
     });
   });
 }
-window.addEventListener("resize", ()=>{ sizeRings(); });
+window.addEventListener("resize", sizeRings);
 
 function updateLive(){
   if(!document.getElementById("calRing")) return;
   sizeRings();
-  const d = DAYS[viewIdx];
-  const kcalTarget = parseInt(d.burn.replace(/[^0-9]/g,""), 10) || 0;
-
   const isToday = viewIdx === todayIdx;
   const burned = (isToday && WHOOP && WHOOP.cal_burned != null) ? WHOOP.cal_burned : null;
   const sleep = (isToday && WHOOP && WHOOP.sleep_hours != null) ? WHOOP.sleep_hours : null;
   const steps = (isToday && WHOOP && WHOOP.steps != null) ? WHOOP.steps : null;
   const rec = (isToday && WHOOP && WHOOP.recovery != null) ? WHOOP.recovery : null;
 
+  if(burned != null) document.getElementById("calVal").textContent = Math.round(burned).toLocaleString();
+  if(steps != null) document.getElementById("stepVal").textContent = Math.round(steps).toLocaleString();
+  if(sleep != null) document.getElementById("slpVal").textContent = (Math.round(sleep*10)/10) + " hr";
   const recVal = document.getElementById("recVal");
   recVal.textContent = rec != null ? rec + "%" : "–";
   const recRing = document.getElementById("recRing");
   if(rec != null) recRing.style.stroke = rec >= 67 ? "#3BD584" : rec >= 34 ? "#E8B93E" : "#E86A5E";
 
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
-    setRing("cal", (burned != null && kcalTarget) ? burned/kcalTarget : 0);
+    setRing("cal", burned != null ? burned/PLAN.burn : 0);
     setRing("slp", sleep != null ? sleep/8 : 0);
     setRing("rec", rec != null ? rec/100 : 0);
-    setRing("step", steps != null ? steps/8000 : 0);
+    setRing("step", steps != null ? steps/12000 : 0);
   }));
 }
 
+/* ---------- fuel gauge: eaten vs target, from checked meals ---------- */
+function renderFuel(){
+  const d = DAYS[viewIdx], t = dayTargets(viewIdx);
+  const checks = loadChecks(viewIdx);
+  let k=0, p=0;
+  d.meals.forEach((m,i)=>{ if(checks.has("meals:m"+i)){ k+=m.k; p+=m.p; } });
+  const kf = Math.min(1.15, k/t.kcal), pf = p/t.p;
+  const kc = k > t.kcal*1.03 ? "var(--bad)" : "var(--accent)";
+  const pc = pf >= 1 ? "var(--good)" : "var(--accent)";
+  const planned = mealsTotals(d.meals);
+  $("#fuel").innerHTML = `
+    <div class="frow"><div class="fhead"><span>CALORIES${t.mx?" · MAINTENANCE":""}</span><span><b>${k}</b> / ${t.kcal.toLocaleString()} kcal</span></div><div class="fbar"><i style="width:${Math.min(100,kf*100)}%; background:${kc}"></i></div></div>
+    <div class="frow"><div class="fhead"><span>PROTEIN</span><span><b>${p}</b> / ${t.p} g</span></div><div class="fbar"><i style="width:${Math.min(100,pf*100)}%; background:${pc}"></i></div></div>
+    <div class="fnote">Tick meals in the Meals tab to fill these. Full day as planned ≈ ${planned.k.toLocaleString()} kcal · ${planned.p} g protein · carbs ${t.c} g · fat ${t.f} g.</div>`;
+}
+
+/* ================= RENDER: lists ================= */
 function makeItem(id, checks, html){
   const el = document.createElement("div");
   el.className = "item" + (checks.has(id)?" is-done":"");
@@ -582,6 +850,7 @@ function makeItem(id, checks, html){
     el.classList.toggle("is-done");
     el.setAttribute("aria-checked", checks.has(id));
     updateProgress(checks);
+    renderFuel();
   };
   el.onclick = toggle;
   el.onkeydown = e=>{ if(e.key===" "||e.key==="Enter"){ e.preventDefault(); toggle(); } };
@@ -594,7 +863,6 @@ function tabItemIds(){
   if(tab==="meals") return d.meals.map((_,i)=>"meals:m"+i);
   return d.supps.map((_,i)=>"supps:s"+i);
 }
-
 function updateProgress(checks){
   const ids = tabItemIds();
   const done = ids.filter(id=>checks.has(id)).length;
@@ -602,11 +870,22 @@ function updateProgress(checks){
   $("#pcount").textContent = done + " / " + ids.length;
 }
 
+function creatineNote(s){
+  // loading phase: 20 g/day (4 × 5 g) for the first 5 days of the plan
+  const n = daysBetween(PLAN.start, TODAY);
+  if(n>=0 && n<5) return `LOADING · day ${n+1} of 5 — 20 g today, split 4 × 5 g in water`;
+  return s;
+}
+
 function renderList(){
   const d = DAYS[viewIdx];
   const checks = loadChecks(viewIdx);
   const list = $("#list");
   list.innerHTML = "";
+  const isPlan = tab==="plan";
+  $("#fuel").classList.toggle("hide", tab!=="meals");
+  $("#progressRow").classList.toggle("hide", isPlan);
+  $("#nnSec").classList.toggle("hide", isPlan);
 
   if(tab==="workout"){
     d.workout.forEach((w,i)=>{
@@ -621,21 +900,26 @@ function renderList(){
         <div class="t-top"><span class="t-main">${m.n}</span><span class="t-badge">${m.t}</span></div>
         <div class="t-sub">${m.main}${m.sub ? " · " + m.sub : ""}</div>
         ${m.note ? `<div class="t-note">${m.note}</div>` : ""}
-        <div class="t-macro">${m.m}</div>`));
+        <div class="t-macro">${m.walk ? "burns ~150 kcal" : m.k + " kcal · " + m.p + " g protein"}</div>`));
     });
+    const t = dayTargets(viewIdx);
     const lbl = document.createElement("div");
     lbl.className = "group-label";
-    lbl.textContent = "Day Targets";
+    lbl.textContent = "Day Targets · " + d.carb + " carb" + (t.mx ? " (maintenance week)" : "");
     list.appendChild(lbl);
     const sum = document.createElement("div");
     sum.className = "macros dayMacros";
     sum.innerHTML = `
-      <div class="macro"><b>${d.kcal}</b><span>kcal</span></div>
-      <div class="macro"><b>${d.p}</b><span>protein</span></div>
-      <div class="macro"><b>${d.c}</b><span>carbs</span></div>
-      <div class="macro"><b>${d.f}</b><span>fat</span></div>`;
+      <div class="macro"><b>${t.kcal.toLocaleString()}</b><span>kcal</span></div>
+      <div class="macro"><b>${t.p} g</b><span>protein</span></div>
+      <div class="macro"><b>${t.c} g</b><span>carbs</span></div>
+      <div class="macro"><b>${t.f} g</b><span>fat</span></div>`;
     list.appendChild(sum);
-  } else {
+    const rice = document.createElement("div");
+    rice.className = "t-note"; rice.style.margin = "6px 2px 0";
+    rice.textContent = "Rice at lunch: " + TARGETS[d.carb].rice + ". Meat weighed RAW, oil by the teaspoon, eyeballing portions is the enemy.";
+    list.appendChild(rice);
+  } else if(tab==="supps"){
     let lastGroup = null;
     d.supps.forEach((s,i)=>{
       if(s.g !== lastGroup){
@@ -647,41 +931,248 @@ function renderList(){
       }
       list.appendChild(makeItem("supps:s"+i, checks, `
         <div class="t-top"><span class="t-main">${s.n}</span></div>
-        <div class="t-note">${s.s}</div>`));
+        <div class="t-note">${s.creatine ? creatineNote(s.s) : s.s}</div>`));
     });
+  } else {
+    renderPlan(list);
   }
-  updateProgress(checks);
+  if(!isPlan) updateProgress(checks);
 }
 
+/* ================= PLAN TAB ================= */
+function el(html){ const t = document.createElement("div"); t.innerHTML = html.trim(); return t.firstElementChild; }
+
+function renderPlan(list){
+  const ph = phaseFor(TODAY);
+  list.appendChild(trackerCard());
+  /* roadmap */
+  const rows = PHASES.map((p,i)=>{
+    const cls = ph.idx===i ? "now" : (TODAY > p.b ? "past" : "");
+    return `<div class="tl-row ${cls} ${p.mx?"mx":""}"><span class="tl-dot"></span><div class="tl-body">
+      <div class="tl-t">${p.n}<span>${fmtD(p.a)} – ${p.b.getFullYear()>2027?"":fmtD(p.b)}</span></div>
+      <div class="tl-w">${p.wk} · ${p.mx ? p.w0.toFixed(1)+" kg flat" : p.w0.toFixed(1)+" → "+p.w1.toFixed(1)+" kg"} · BF ${p.bf}</div>
+      <div class="tl-s">${p.see}</div></div></div>`;
+  }).join("");
+  list.appendChild(el(`<details class="card" open><summary><span>Roadmap<span class="sum-sub">98.2 → 80 kg · max ~1 kg/week · 2 mandatory break weeks</span></span></summary><div class="dbody"><div class="tl">${rows}</div></div></details>`));
+
+
+  list.appendChild(el(`<div class="group-label">Reference</div>`));
+  /* projection */
+  const prj = PROJ.map(r=>{
+    const near = Math.abs(daysBetween(r[0], TODAY)) <= 3;
+    return `<tr class="${near?"now":""}"><td>${fmtD(r[0])}</td><td>${r[1].toFixed(1)} kg</td><td>${r[2]!=null ? r[2].toFixed(1)+" in" : "—"}</td></tr>`;
+  }).join("");
+  list.appendChild(el(`<details class="card"><summary><span>Dated projection<span class="sum-sub">Weight &amp; waist waypoints</span></span></summary><div class="dbody"><table class="kv"><thead><tr><th>Date</th><th>Weight</th><th>Waist</th></tr></thead><tbody>${prj}</tbody></table></div></details>`));
+
+  /* safety rails */
+  list.appendChild(safetyCard());
+
+  /* maintenance */
+  const mx = MX_RULES.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join("");
+  list.appendChild(el(`<details class="card"><summary><span>Maintenance weeks<span class="sum-sub">Wk 8 (25–31 Jan) &amp; Wk 16 (22–28 Mar) · mandatory</span></span></summary><div class="dbody"><table class="kv"><tbody>${mx}</tbody></table></div></details>`));
+
+  const pr = PROTECT.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join("");
+  list.appendChild(el(`<details class="card"><summary><span>Muscle-protection rules</span></summary><div class="dbody"><table class="kv"><tbody>${pr}</tbody></table></div></details>`));
+
+  /* travel */
+  list.appendChild(travelCard());
+
+  /* grocery */
+  list.appendChild(groceryCard());
+
+  /* start-here task list */
+  list.appendChild(el(`<details class="card"><summary><span>Start-here setup<span class="sum-sub">One-time tasks from day 0</span></span></summary><div class="dbody"><table class="kv"><tbody>
+    <tr><td><b>Weigh + waist</b></td><td>Morning, after the bathroom, before eating. Baseline: 98.2 kg / 38.0 in (prev best 93.0 kg / 36.0 in, Oct 2026).</td></tr>
+    <tr><td><b>Load creatine</b></td><td>20 g/day split 4 × 5 g in water for 5 days, then 5 g/day.</td></tr>
+    <tr><td><b>Set holiday mode</b></td><td>Pick HOLD or ONE NIGHT for 24 Dec – 1 Jan. Write the restart date in your calendar.</td></tr>
+    <tr><td><b>Kitchen scale</b></td><td>Chicken weighed raw, rice dry, nuts by gram. At this deficit, eyeballing is the difference between working and not.</td></tr>
+  </tbody></table></div></details>`));
+}
+
+/* ---- tracker ---- */
+function trackerCard(){
+  const log = lsGet("fitday:log", []).slice().sort((a,b)=>a.d<b.d?-1:1);
+  const base = {d:ymd(PLAN.start), w:PLAN.startKg, waist:PLAN.startWaist, base:true};
+  const pts = [base, ...log];
+  const last = pts[pts.length-1];
+  const lost = PLAN.startKg - last.w;
+  const togo = Math.max(0, last.w - PLAN.targetKg);
+  const weeks = Math.max(1, daysBetween(PLAN.start, new Date(last.d+"T00:00:00")) / 7);
+  const avg = pts.length>1 ? lost/weeks : 0;
+
+  // verdict on latest interval (not during maintenance weeks)
+  let verdict = `<div class="banner">Log a weigh-in each Sunday morning to see how the pace compares with the safe range (0.8–1.1 kg/wk).</div>`;
+  if(pts.length >= 3){
+    const a = pts[pts.length-2], b = last;
+    const wks = Math.max(0.5, (new Date(b.d+"T00:00:00") - new Date(a.d+"T00:00:00"))/DAY_MS/7);
+    const rate = (a.w - b.w)/wks;
+    const inMx = !!phaseFor(new Date(b.d+"T00:00:00")).mx;
+    if(inMx) verdict = `<div class="banner good">Maintenance week reading — ignore the scale, it will rise 1–1.5 kg.</div>`;
+    else if(rate > 1.2) verdict = `<div class="banner bad"><b>${rate.toFixed(2)} kg/wk — too fast.</b> Muscle is going with the fat. Add 200 kcal/day.</div>`;
+    else if(rate >= 0.8) verdict = `<div class="banner good"><b>${rate.toFixed(2)} kg/wk — in the safe zone.</b> Keep going.</div>`;
+    else if(rate >= 0.3) verdict = `<div class="banner warn"><b>${rate.toFixed(2)} kg/wk — slower than plan.</b> Check oil and portions first.</div>`;
+    else verdict = `<div class="banner warn"><b>Flat (${rate.toFixed(2)} kg/wk).</b> Check oil and portions for a week. If genuinely stalled, take a break week.</div>`;
+  }
+  const rowsHtml = log.slice().reverse().slice(0,8).map(r=>`<div class="logrow"><span>${fmtD(new Date(r.d+"T00:00:00"))}</span><span><b>${r.w.toFixed(1)} kg</b>${r.waist?` · ${r.waist} in`:""}</span><button data-del="${r.d}" aria-label="Delete entry">✕</button></div>`).join("");
+
+  const card = el(`<div class="card">
+    <h3>Tracker</h3>
+    <p class="lede">Weigh once a week, Sunday morning. Waist every 2nd week at the navel.</p>
+    ${chartSvg(pts)}
+    <div class="stats">
+      <div class="macro"><b>${last.w.toFixed(1)}</b><span>kg now</span></div>
+      <div class="macro"><b>${lost>=0?"−":"+"}${Math.abs(lost).toFixed(1)}</b><span>kg lost</span></div>
+      <div class="macro"><b>${togo.toFixed(1)}</b><span>to ${PLAN.targetKg}</span></div>
+    </div>
+    <div class="stats" style="margin-top:0">
+      <div class="macro"><b>${avg.toFixed(2)}</b><span>kg/wk avg</span></div>
+      <div class="macro"><b>${last.waist ? (PLAN.startWaist-last.waist>=0?"−":"+")+Math.abs(PLAN.startWaist-last.waist).toFixed(1) : "–"}</b><span>in off waist</span></div>
+      <div class="macro"><b>${pts.length-1}</b><span>weigh-ins</span></div>
+    </div>
+    ${verdict}
+    <div class="logform">
+      <input id="lgW" type="number" step="0.1" inputmode="decimal" placeholder="Weight kg" aria-label="Weight in kg">
+      <input id="lgS" type="number" step="0.1" inputmode="decimal" placeholder="Waist in (opt.)" aria-label="Waist in inches">
+      <button class="btn" id="lgSave">Log</button>
+    </div>
+    <div style="margin-top:8px">${rowsHtml}</div>
+  </div>`);
+  card.querySelector("#lgSave").onclick = ()=>{
+    const w = parseFloat(card.querySelector("#lgW").value), s = parseFloat(card.querySelector("#lgS").value);
+    if(!(w>40 && w<250)) return;
+    const arr = lsGet("fitday:log", []).filter(r=>r.d!==ymd(TODAY));
+    arr.push({d:ymd(TODAY), w:Math.round(w*10)/10, waist:(s>20 && s<80)?s:null});
+    lsSet("fitday:log", arr);
+    render();
+  };
+  card.querySelectorAll("[data-del]").forEach(b=>b.onclick = ()=>{
+    lsSet("fitday:log", lsGet("fitday:log", []).filter(r=>r.d!==b.dataset.del)); render();
+  });
+  return card;
+}
+
+function chartSvg(pts){
+  const W=320, H=150, L=26, R=8, T=8, B=18;
+  const t0 = PLAN.start.getTime(), t1 = new Date(2027,4,31).getTime();
+  const x = d => L + (d.getTime()-t0)/(t1-t0)*(W-L-R);
+  const yMin=78, yMax=100;
+  const y = kg => T + (yMax-kg)/(yMax-yMin)*(H-T-B);
+  let g = "";
+  [80,85,90,95,100].forEach(k=>{ g += `<line class="grid" x1="${L}" x2="${W-R}" y1="${y(k)}" y2="${y(k)}"/><text class="lbl" x="2" y="${y(k)+3}">${k}</text>`; });
+  // maintenance bands
+  PHASES.filter(p=>p.mx).forEach(p=>{ g += `<rect class="mxb" x="${x(p.a)}" y="${T}" width="${Math.max(2, x(p.b)-x(p.a))}" height="${H-T-B}"/>`; });
+  // month ticks
+  [[2026,11],[2027,0],[2027,1],[2027,2],[2027,3],[2027,4]].forEach(m=>{
+    const d = new Date(m[0],m[1],1); const dd = d<PLAN.start?PLAN.start:d;
+    g += `<text class="lbl" x="${x(dd)}" y="${H-5}">${d.toLocaleDateString("en-US",{month:"short"})}</text>`;
+  });
+  const proj = PROJ.map(r=>x(r[0]).toFixed(1)+","+y(r[1]).toFixed(1)).join(" ");
+  const act = pts.map(p=>x(new Date(p.d+"T00:00:00")).toFixed(1)+","+y(p.w).toFixed(1)).join(" ");
+  const dots = pts.map(p=>`<circle class="pt" cx="${x(new Date(p.d+"T00:00:00")).toFixed(1)}" cy="${y(p.w).toFixed(1)}" r="2.6"/>`).join("");
+  const nx = Math.min(W-R, Math.max(L, x(TODAY)));
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Weight progress against projection">
+    ${g}
+    <polyline class="proj" points="${proj}"/>
+    <line class="nowl" x1="${nx}" x2="${nx}" y1="${T}" y2="${H-B}"/>
+    <polyline class="act" points="${act}"/>${dots}
+    <text class="lbl" x="${W-R}" y="${T+8}" text-anchor="end">dashed = plan · green = maintenance wks</text>
+  </svg>`;
+}
+
+/* ---- safety rails ---- */
+function safetyCard(){
+  const key = "fitday:signals:"+weekKey();
+  const on = new Set(lsGet(key, []));
+  const chk = new Set(lsGet("fitday:sunchk:"+weekKey(), []));
+  const sigs = SIGNALS.map((s,i)=>`<div class="sig ${on.has(i)?"is-on":""}" data-i="${i}">
+    <div class="sig-h"><span class="chk"></span><span>${s.s}</span></div>
+    <div class="sig-b"><b>Spot it:</b> ${s.spot}<br><b>It means:</b> ${s.means}<br><b>Do this week:</b> ${s.act}</div></div>`).join("");
+  const sun = SUNDAY_CHECK.map((r,i)=>`<div class="gro ${chk.has(i)?"is-done":""}" data-j="${i}"><span class="chk"></span><div><div class="gn">${r.c}</div><div class="gx">Healthy: ${r.h} · Warning: ${r.w}</div></div></div>`).join("");
+  const card = el(`<details class="card"><summary><span>Safety rails<span class="sum-sub">Stop signals + Sunday 2-minute check${on.size?` · <span style="color:var(--bad)">${on.size} active</span>`:""}</span></span></summary><div class="dbody">
+    <p class="lede">A hard deficit is only safe if something is watching for damage. Tap a signal if it applies — it shows what to do the same week.</p>
+    ${sigs}
+    <div class="gro-l">Sunday 2-minute check (tap when done)</div>${sun}
+  </div></details>`);
+  card.querySelectorAll(".sig").forEach(n=>n.querySelector(".sig-h").onclick = ()=>{
+    const i = +n.dataset.i; on.has(i) ? on.delete(i) : on.add(i); lsSet(key,[...on]); n.classList.toggle("is-on");
+  });
+  card.querySelectorAll(".gro").forEach(n=>n.onclick = ()=>{
+    const j = +n.dataset.j; chk.has(j) ? chk.delete(j) : chk.add(j); lsSet("fitday:sunchk:"+weekKey(),[...chk]); n.classList.toggle("is-done");
+  });
+  return card;
+}
+
+/* ---- travel ---- */
+function travelCard(){
+  const modes = MODES.map(m=>`<div class="mode"><div class="mh">${m.m}<span>${m.kcal}</span></div>
+    <p><b>Use when:</b> ${m.use}</p><p>${m.what}</p><p><b>Cost:</b> ${m.cost}</p></div>`).join("");
+  const ret = RETURN.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join("");
+  const par = PARTY.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join("");
+  return el(`<details class="card"><summary><span>Travel &amp; social<span class="sum-sub">Pick a mode BEFORE the trip, never during it</span></span></summary><div class="dbody">
+    <p class="lede">The last run reached 93 kg and lost everything to travel and parties — not to the diet. A 10-day trip in HOLD = 10 days of no progress. With no plan = 6 weeks off and 7 kg back on.</p>
+    <div class="chips">${modes}</div>
+    <div class="gro-l">The return — non-negotiable</div><table class="kv"><tbody>${ret}</tbody></table>
+    <div class="gro-l">Party tactics — work in any mode</div><table class="kv"><tbody>${par}</tbody></table>
+  </div></details>`);
+}
+
+/* ---- grocery ---- */
+function groceryCard(){
+  const key = "fitday:grocery:"+weekKey();
+  const done = new Set(lsGet(key, []));
+  let total = 0;
+  const body = GROCERY.map((grp,gi)=>`<div class="gro-l">${grp.g}</div>` + grp.i.map((it,ii)=>{
+    total++; const id = gi+"."+ii;
+    return `<div class="gro ${done.has(id)?"is-done":""}" data-id="${id}"><span class="chk"></span><div><div class="gn">${it[0]}</div>${it[2]?`<div class="gx">${it[2]}</div>`:""}</div><span class="gq">${it[1]}</span></div>`;
+  }).join("")).join("");
+  const card = el(`<details class="card"><summary><span>Weekly grocery + supplements<span class="sum-sub" id="groSum">${done.size} / ${total} ticked · clears every Monday</span></span></summary><div class="dbody">
+    <p class="lede">Higher protein means more chicken and eggs than the previous version.</p>${body}</div></details>`);
+  card.querySelectorAll(".gro").forEach(n=>n.onclick = ()=>{
+    const id = n.dataset.id; done.has(id) ? done.delete(id) : done.add(id); lsSet(key,[...done]); n.classList.toggle("is-done");
+    card.querySelector("#groSum").textContent = done.size+" / "+total+" ticked · clears every Monday";
+  });
+  return card;
+}
+
+/* ================= non-negotiables + render ================= */
 function renderNN(){
   const checks = loadChecks(viewIdx);
   const grid = $("#nnGrid");
   grid.innerHTML = "";
   NON_NEG.forEach((label,i)=>{
     const id = "nn:"+i;
-    const el = document.createElement("div");
-    el.className = "nn-chip" + (checks.has(id)?" is-done":"");
-    el.setAttribute("role","checkbox");
-    el.setAttribute("aria-checked", checks.has(id));
-    el.tabIndex = 0;
-    el.innerHTML = `<span class="chk"></span><span>${label}</span>`;
+    const e = document.createElement("div");
+    e.className = "nn-chip" + (checks.has(id)?" is-done":"");
+    e.setAttribute("role","checkbox");
+    e.setAttribute("aria-checked", checks.has(id));
+    e.tabIndex = 0;
+    e.innerHTML = `<span class="chk"></span><span>${label}</span>`;
     const toggle = ()=>{
       const c = loadChecks(viewIdx);
       c.has(id) ? c.delete(id) : c.add(id);
       saveChecks(viewIdx, c);
-      el.classList.toggle("is-done");
-      el.setAttribute("aria-checked", c.has(id));
+      e.classList.toggle("is-done");
+      e.setAttribute("aria-checked", c.has(id));
     };
-    el.onclick = toggle;
-    el.onkeydown = e=>{ if(e.key===" "||e.key==="Enter"){ e.preventDefault(); toggle(); } };
-    grid.appendChild(el);
+    e.onclick = toggle;
+    e.onkeydown = ev=>{ if(ev.key===" "||ev.key==="Enter"){ ev.preventDefault(); toggle(); } };
+    grid.appendChild(e);
   });
+}
+
+function setTab(t){
+  tab = t;
+  document.querySelectorAll("#seg button").forEach(x=>x.classList.toggle("is-on", x.dataset.tab===t));
+  renderList();
 }
 
 function render(){
   setAccent(DAYS[viewIdx].hue);
   renderDayStrip();
+  renderMission();
+  renderBanners();
   renderHero();
+  renderFuel();
   renderList();
   renderNN();
 }
@@ -689,20 +1180,22 @@ function render(){
 $("#seg").addEventListener("click", e=>{
   const b = e.target.closest("button");
   if(!b) return;
-  tab = b.dataset.tab;
-  document.querySelectorAll("#seg button").forEach(x=>x.classList.toggle("is-on", x===b));
-  renderList();
+  setTab(b.dataset.tab);
 });
+const openPlan = ()=>{ setTab("plan"); $("#seg").scrollIntoView({behavior:"smooth", block:"start"}); };
+$("#mission").onclick = openPlan;
+$("#mission").onkeydown = e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openPlan(); } };
 
 $("#resetBtn").onclick = ()=>{
-  localStorage.removeItem(storeKey(viewIdx));
+  try{ localStorage.removeItem(storeKey(viewIdx)); }catch(e){}
   render();
 };
 
-$("#todayDate").textContent = new Date().toLocaleDateString("en-US",{weekday:"short", month:"short", day:"numeric"});
+$("#todayDate").textContent = NOW.toLocaleDateString("en-US",{weekday:"short", month:"short", day:"numeric"});
 render();
 </script>
 <script>
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js");
 </script>
+</body>
 </html>
