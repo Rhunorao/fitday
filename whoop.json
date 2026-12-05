@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-05T17:29:00+00:00",
- "recovery": 71,
- "sleep_hours": 6.7,
- "sleep_perf": 58,
- "strain": 10.3,
- "hrv": 51,
- "rhr": 58,
- "cal_burned": 1329,
- "steps": 5208
+ "updated": "2026-12-05T23:23:23+00:00",
+ "recovery": 53,
+ "sleep_hours": 4.8,
+ "sleep_perf": 65,
+ "strain": 0.6,
+ "hrv": 54,
+ "rhr": 65,
+ "cal_burned": 829,
+ "steps": 369
 }
