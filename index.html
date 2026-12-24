@@ -304,6 +304,52 @@
     font-family:inherit; font-size:12px; font-weight:600; border-radius:999px; padding:6px 14px;
     margin-top:8px; cursor:pointer;
   }
+
+  /* ---------- Pages + bottom tab bar ---------- */
+  body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+  .page{padding-top:14px}
+  .tabbar{
+    position:fixed; left:0; right:0; bottom:0; z-index:30;
+    background:color-mix(in srgb, var(--panel) 92%, transparent);
+    backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+    border-top:1px solid var(--border);
+    padding:6px 10px calc(6px + env(safe-area-inset-bottom));
+  }
+  .tabbar .in{max-width:520px; margin:0 auto; display:grid; grid-template-columns:repeat(4,1fr); gap:4px}
+  .tabbar button{
+    appearance:none; border:0; background:transparent; font-family:inherit; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 0;
+    color:var(--faint); font-size:11px; font-weight:700; letter-spacing:.02em; border-radius:12px;
+  }
+  .tabbar svg{width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round}
+  .tabbar button.is-on{color:var(--accent)}
+  .page-title{font-size:11.5px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin:0 2px 8px}
+
+  /* Workout look: bold left rail, big sets */
+  .item.ex{border-left:4px solid var(--accent); border-radius:6px 16px 16px 6px}
+  .ex-row{display:flex; align-items:center; justify-content:space-between; gap:10px}
+  .ex-row .ex-sr{flex:0 0 auto; font-size:17px; font-weight:800; letter-spacing:-.02em; color:var(--accent); font-variant-numeric:tabular-nums; text-align:right}
+  .item.ex .t-main{font-size:16px}
+
+  /* Meals look: time column + soft green */
+  .mhero{border-radius:20px; padding:16px; background:linear-gradient(150deg, rgba(46,158,99,.16), transparent 60%), var(--panel); border:1px solid var(--border); box-shadow:var(--shadow)}
+  .mhero h1{margin:4px 0 2px; font-size:26px; letter-spacing:-.03em; font-weight:800}
+  .mhero .sub{color:var(--muted); font-size:13px; font-weight:600; margin-bottom:12px}
+  .macros.two{grid-template-columns:repeat(2,1fr)}
+  .seg2{margin:12px 0 0; display:grid; gap:4px; background:var(--panel2); border:1px solid var(--border); border-radius:14px; padding:4px}
+  .seg2.c2{grid-template-columns:repeat(2,1fr)}
+  .seg2 button{appearance:none; border:0; background:transparent; border-radius:10px; padding:8px 0; font-family:inherit; font-size:13.5px; font-weight:700; color:var(--muted); cursor:pointer}
+  .seg2 button.is-on{background:var(--panel); color:var(--text); box-shadow:0 2px 8px rgba(10,20,40,.12)}
+  .item.ml .mrow{display:flex; gap:12px}
+  .item.ml .mtime{flex:0 0 62px; font-size:11px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; color:var(--accent); padding-top:3px; line-height:1.25}
+  .item.ml .mbody{flex:1; min-width:0}
+  .cook{margin-top:12px}
+  .cook .pot{padding:9px 0; border-top:1px solid var(--border)}
+  .cook .pot:first-of-type{border-top:0}
+  .cook .pot b{font-size:14px}
+  .cook .pot div{font-size:12.5px; color:var(--muted)}
+  .cook .rule{font-size:12.5px; font-weight:700; color:var(--accent); margin-top:6px}
+  .note-card{margin-top:12px}
   .hide{display:none !important}
   @media (prefers-reduced-motion: reduce){ *{transition:none !important} }
 </style>
@@ -333,41 +379,50 @@
 </header>
 
 <main class="wrap">
-  <div class="mission" id="mission" role="button" tabindex="0" aria-label="Open plan roadmap"></div>
-  <div id="banners"></div>
-
-  <section class="hero" id="hero"></section>
-  <section class="fuel" id="fuel"></section>
-
-  <div class="seg" id="seg" role="tablist" aria-label="Section">
-    <button data-tab="workout" class="is-on">Workout</button>
-    <button data-tab="meals">Meals</button>
-    <button data-tab="supps">Supps</button>
-    <button data-tab="plan">Plan</button>
-  </div>
-
-  <div class="progress-row" id="progressRow">
-    <div class="pbar"><i id="pfill"></i></div>
-    <div class="pcount" id="pcount">0 / 0</div>
-  </div>
-
-  <div class="list" id="list"></div>
-
-  <section class="nn" id="nnSec">
-    <div class="group-label">Daily Non-Negotiables</div>
-    <div class="nn-grid" id="nnGrid"></div>
+  <section class="page" id="pg-workout">
+    <div id="banners"></div>
+    <section class="hero" id="hero"></section>
+    <div class="progress-row"><div class="pbar"><i id="wfill"></i></div><div class="pcount" id="wcount">0 / 0</div></div>
+    <div class="list" id="listW"></div>
+    <section class="nn">
+      <div class="group-label">Daily Non-Negotiables</div>
+      <div class="nn-grid" id="nnGrid"></div>
+    </section>
+    <div class="foot">Checks clear every Monday · saved on this device<br><button class="reset-btn" id="resetBtn">Reset this day’s checks</button></div>
   </section>
 
-  <div class="foot">
-    Checks clear every Monday · saved on this device
-    <br><button class="reset-btn" id="resetBtn">Reset this day’s checks</button>
-  </div>
+  <section class="page hide" id="pg-meals">
+    <section class="mhero" id="mhero"></section>
+    <div class="seg2 c2" id="planSeg"><button data-mp="solo">Solo plan</button><button data-mp="couple">Couple plan</button></div>
+    <div class="seg2 c2 hide" id="whoSeg"><button data-who="0">Him</button><button data-who="1">Her</button></div>
+    <section class="fuel" id="fuel"></section>
+    <div class="progress-row"><div class="pbar"><i id="mfill"></i></div><div class="pcount" id="mcount">0 / 0</div></div>
+    <div class="list" id="listM"></div>
+  </section>
+
+  <section class="page hide" id="pg-supps">
+    <div class="page-title">Supplements</div>
+    <div class="progress-row"><div class="pbar"><i id="sfill"></i></div><div class="pcount" id="scount">0 / 0</div></div>
+    <div class="list" id="listS"></div>
+  </section>
+
+  <section class="page hide" id="pg-plan">
+    <div class="mission" id="mission" role="button" tabindex="0" aria-label="Open roadmap"></div>
+    <div class="list" id="listP" style="margin-top:12px"></div>
+  </section>
 </main>
+
+<nav class="tabbar" aria-label="Sections"><div class="in" id="tabbar">
+  <button data-page="workout"><svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Workout</button>
+  <button data-page="meals"><svg viewBox="0 0 24 24"><path d="M5 3v6a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-3 4.5-3 7.5h3V21"/></svg>Meals</button>
+  <button data-page="supps"><svg viewBox="0 0 24 24"><rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="M9.2 9.2l5.6 5.6"/></svg>Supps</button>
+  <button data-page="plan"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".6"/></svg>Plan</button>
+</div></nav>
 
 <script>
 /* ================= DATA — SIX-PACK PLAN v4 (98.2 → 80–82 kg) ================= */
 const PLAN = {
-  start:new Date(2026,11,4), week1:new Date(2026,11,7), goal:new Date(2026,4,23),
+  start:new Date(2026,11,4), week1:new Date(2026,11,7), goal:new Date(2027,4,23),
   startKg:98.2, startWaist:38.0, targetKg:80, burn:2950,
 };
 
@@ -629,15 +684,56 @@ const GROCERY = [
   {g:"Supplements", i:[["Creatine monohydrate","20 g × 5 days, then 5 g","Load it. Thorne or BulkSupplements"],["Protein powder","1 scoop daily","Part of the plan, not a backup — the protein target needs it"],["Magnesium glycinate","400 mg before bed","Thorne or NOW. Glycinate, never oxide"],["Vitamin D3 + K2","5,000 IU + 100 mcg","Transparent Labs or Sports Research"],["Omega 3 fish oil","2 softgels with dinner","Nordic Naturals Ultimate Omega, ~1,100 mg EPA/DHA"],["Zinc","25 mg with dinner","Thorne picolinate. Never over 40 mg/day"],["Ashwagandha","500 mg","Blunts cortisol. Skip if on thyroid meds"]]},
 ];
 
+
+/* ---- Couple plan (vegetarian + eggs; cook each pot once, weigh cooked, 60% Him / 40% Her) ---- */
+const POTS = {
+  tofu:  {n:"Tofu scramble", cook:"300 g tofu, 400 g egg whites, veggies, 2 tsp oil"},
+  paneer:{n:"Paneer bhurji", cook:"100 g paneer, 4 eggs, 400 g egg whites, veggies, 1 tsp oil"},
+  dal:   {n:"Egg dal",       cook:"80 g dry lentils, 2 eggs, 500 g egg whites, veggies, 1 tsp oil"},
+  soya:  {n:"Soya masala",   cook:"100 g dry soya chunks, 400 g egg whites, veggies, 2 tsp oil"},
+};
+// [him, her] — rice is dry weight at lunch; dinner has no rice for either
+const COUPLE = {
+  1:{l:"tofu",  d:"paneer", rice:[45,45], kcal:[1955,1465], p:[210,135]},
+  2:{l:"dal",   d:"soya",   rice:[32,45], kcal:[1820,1400], p:[215,140]},
+  3:{l:"paneer",d:"tofu",   rice:[45,45], kcal:[1955,1465], p:[210,135]},
+  4:{l:"soya",  d:"dal",    rice:[0,45],  kcal:[1615,1400], p:[210,140], rest:true},
+  5:{l:"tofu",  d:"paneer", rice:[32,45], kcal:[1910,1465], p:[210,135]},
+  6:{l:"dal",   d:"soya",   rice:[45,45], kcal:[1865,1400], p:[215,140]},
+  0:{l:"soya",  d:"tofu",   rice:[0,45],  kcal:[1585,1380], p:[210,140], rest:true},
+};
+const COUPLE_HABITS = [
+  ["Him","Gym 5 days, 12,000 steps."],
+  ["Her","Walking, building up to 10,000–12,000 steps. No strength training yet."],
+  ["Both","Weigh every Sunday morning, measure waist every 2 weeks, measure oil with a spoon."],
+  ["If she feels dizzy or very tired","Add 30 g dry rice at dinner, and see a doctor if it continues."],
+];
+function coupleMeals(idx, w){
+  const c = COUPLE[idx], him = w===0, pct = him ? "60%" : "40%";
+  const L = POTS[c.l], D = POTS[c.d], rice = c.rice[w];
+  const snack = him
+    ? (c.rest ? "2 scoops protein (no almonds today)" : "2 scoops protein + 15 g almonds")
+    : "1 scoop protein + 1 fruit + 10 g almonds";
+  return [
+    {n:"Breakfast", slot:"Breakfast", main: him ? "3 eggs + 250 g egg whites" : "2 eggs + 150 g egg whites", sub:"1 toast", note:"Same every day"},
+    {n:"Lunch · "+L.n, slot:"Lunch", main:pct+" of the pot", sub: rice ? "+ "+rice+" g dry rice" : "No rice today (rest day)", note:"Pot 1 — cook once for both, weigh the cooked food, then split 60/40"},
+    {n:"Snack", slot:"Snack", main:snack, note:"Same every day"},
+    {n:"Dinner · "+D.n, slot:"Dinner", main:pct+" of the pot", sub:"No rice", note:"Pot 2 — cook once for both, weigh the cooked food, then split 60/40"},
+  ];
+}
+
 /* ================= HELPERS / STATE ================= */
 const $ = s => document.querySelector(s);
+function lsGet0(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
 const DAY_MS = 86400000;
 const sod = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const NOW = new Date();
 const TODAY = sod(NOW);
 const todayIdx = NOW.getDay();
 let viewIdx = todayIdx;
-let tab = "workout";
+let page = "workout";
+let mealPlan = (lsGet0("fitday:mealplan") || "solo");
+let who = +(lsGet0("fitday:who") || 0);
 
 function ymd(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 function fmtD(d){ return d.toLocaleDateString("en-US",{month:"short", day:"numeric"}); }
@@ -710,7 +806,7 @@ function renderMission(){
   if(ph.pre){ m1="Starts "+fmtD(PLAN.start); m2="Six-Pack Plan"; m3=daysBetween(TODAY, PLAN.start)+" days to go"; }
   else {
     const wk = weekNum(TODAY);
-    m1 = (wk===0 ? "Intro block" : "Week "+wk) + " · " + ph.wk;
+    m1 = wk===0 ? "Intro block" : "Week "+wk;
     m2 = ph.n;
     m3 = toGo > 0 ? toGo + " days to go · " + kg.toFixed(1) + " kg now" : "Six-pack target date reached · " + kg.toFixed(1) + " kg";
   }
@@ -820,7 +916,114 @@ function updateLive(){
   }));
 }
 
-/* ---------- fuel gauge: eaten vs target, from checked meals ---------- */
+/* ---------- shared: checkable card + progress ---------- */
+function setProgress(pre, checks, ids){
+  const done = ids.filter(id=>checks.has(id)).length;
+  $("#"+pre+"fill").style.width = ids.length ? (done/ids.length*100)+"%" : "0%";
+  $("#"+pre+"count").textContent = done + " / " + ids.length;
+}
+function makeItem(id, checks, html, cls, onChange){
+  const e = document.createElement("div");
+  e.className = "item " + (cls||"") + (checks.has(id)?" is-done":"");
+  e.setAttribute("role","checkbox");
+  e.setAttribute("aria-checked", checks.has(id));
+  e.tabIndex = 0;
+  e.innerHTML = `<span class="chk"></span><div class="body">${html}</div>`;
+  const toggle = ()=>{
+    checks.has(id) ? checks.delete(id) : checks.add(id);
+    saveChecks(viewIdx, checks);
+    e.classList.toggle("is-done");
+    e.setAttribute("aria-checked", checks.has(id));
+    if(onChange) onChange();
+  };
+  e.onclick = toggle;
+  e.onkeydown = ev=>{ if(ev.key===" "||ev.key==="Enter"){ ev.preventDefault(); toggle(); } };
+  return e;
+}
+function groupLabel(list, text){
+  const l = document.createElement("div"); l.className = "group-label"; l.textContent = text; list.appendChild(l);
+}
+function creatineNote(s){
+  const n = daysBetween(PLAN.start, TODAY);
+  if(n>=0 && n<5) return `LOADING · day ${n+1} of 5 — 20 g today, split 4 × 5 g in water`;
+  return s;
+}
+
+/* ================= PAGE: WORKOUT ================= */
+function renderWorkout(){
+  const d = DAYS[viewIdx], checks = loadChecks(viewIdx), list = $("#listW");
+  list.innerHTML = "";
+  const ids = d.workout.map((_,i)=>"workout:w"+i);
+  d.workout.forEach((w,i)=>{
+    list.appendChild(makeItem(ids[i], checks, `
+      <div class="ex-row"><div><div class="t-main">${w.n}</div><div class="t-sub">${w.cue}</div>${w.rest ? `<div class="t-note">Rest ${w.rest}</div>` : ""}</div><div class="ex-sr">${w.sr}</div></div>`,
+      "ex", ()=>setProgress("w", checks, ids)));
+  });
+  setProgress("w", checks, ids);
+}
+
+/* ================= PAGE: MEALS ================= */
+function mealRow(slot, html){ return `<div class="mrow"><div class="mtime">${slot}</div><div class="mbody">${html}</div></div>`; }
+
+function renderMeals(){
+  const d = DAYS[viewIdx], checks = loadChecks(viewIdx), list = $("#listM");
+  list.innerHTML = "";
+  $("#planSeg").querySelectorAll("button").forEach(b=>b.classList.toggle("is-on", b.dataset.mp===mealPlan));
+  $("#whoSeg").classList.toggle("hide", mealPlan!=="couple");
+  $("#whoSeg").querySelectorAll("button").forEach(b=>b.classList.toggle("is-on", +b.dataset.who===who));
+  $("#fuel").classList.toggle("hide", mealPlan!=="solo");
+  const mh = $("#mhero");
+
+  if(mealPlan==="solo"){
+    const t = dayTargets(viewIdx);
+    mh.innerHTML = `<div class="eyebrow" style="font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)">${viewIdx===todayIdx?"Today":d.name} · ${d.carb} carb${t.mx?" · maintenance":""}</div>
+      <h1>${d.name}’s meals</h1><div class="sub">Solo plan · chicken + eggs · meat weighed RAW</div>
+      <div class="macros"><div class="macro"><b>${t.kcal.toLocaleString()}</b><span>kcal</span></div><div class="macro"><b>${t.p} g</b><span>protein</span></div><div class="macro"><b>${t.c} g</b><span>carbs</span></div><div class="macro"><b>${t.f} g</b><span>fat</span></div></div>`;
+    renderFuel();
+    const ids = d.meals.map((_,i)=>"meals:m"+i);
+    const upd = ()=>{ setProgress("m", checks, ids); renderFuel(); };
+    d.meals.forEach((m,i)=>{
+      list.appendChild(makeItem(ids[i], checks, mealRow(m.t, `
+        <div class="t-main">${m.n}</div>
+        <div class="t-sub">${m.main}${m.sub ? " · " + m.sub : ""}</div>
+        ${m.note ? `<div class="t-note">${m.note}</div>` : ""}
+        <div class="t-macro">${m.walk ? "burns ~150 kcal" : m.k + " kcal · " + m.p + " g protein"}</div>`), "ml", upd));
+    });
+    setProgress("m", checks, ids);
+    const r = document.createElement("div"); r.className = "t-note"; r.style.margin = "6px 2px 0";
+    r.textContent = "Rice at lunch: " + TARGETS[d.carb].rice + ". Oil by the teaspoon. Eyeballing portions is the enemy.";
+    list.appendChild(r);
+  } else {
+    const c = COUPLE[viewIdx], name = who===0 ? "Him" : "Her";
+    mh.innerHTML = `<div class="eyebrow" style="font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)">${viewIdx===todayIdx?"Today":d.name} · ${name}${c.rest?" · rest day":""}</div>
+      <h1>${d.name}’s meals</h1><div class="sub">Couple plan · vegetarian + eggs · numbers are estimates</div>
+      <div class="macros two"><div class="macro"><b>${c.kcal[who].toLocaleString()}</b><span>kcal</span></div><div class="macro"><b>${c.p[who]} g</b><span>protein</span></div></div>`;
+    // cook sheet
+    const L = POTS[c.l], D = POTS[c.d];
+    const cook = document.createElement("div");
+    cook.className = "card cook";
+    cook.style.marginTop = "0";
+    cook.innerHTML = `<h3>Cook once for both</h3>
+      <div class="pot"><b>Lunch pot · ${L.n}</b><div>${L.cook}</div></div>
+      <div class="pot"><b>Dinner pot · ${D.n}</b><div>${D.cook}</div></div>
+      <div class="rule">Weigh the cooked food → 60% Him · 40% Her. Rice is dry weight.</div>`;
+    list.appendChild(cook);
+    const ms = coupleMeals(viewIdx, who);
+    const ids = ms.map((_,i)=>"meals:c"+who+"_"+i);
+    ms.forEach((m,i)=>{
+      list.appendChild(makeItem(ids[i], checks, mealRow(m.slot, `
+        <div class="t-main">${m.n}</div>
+        <div class="t-sub">${m.main}${m.sub ? " · " + m.sub : ""}</div>
+        <div class="t-note">${m.note}</div>`), "ml", ()=>setProgress("m", checks, ids)));
+    });
+    setProgress("m", checks, ids);
+    const hb = COUPLE_HABITS.map(h=>`<tr><td><b>${h[0]}</b></td><td>${h[1]}</td></tr>`).join("");
+    const det = document.createElement("details"); det.className = "card note-card";
+    det.innerHTML = `<summary>Daily habits</summary><div class="dbody"><table class="kv"><tbody>${hb}</tbody></table></div>`;
+    list.appendChild(det);
+  }
+}
+
 function renderFuel(){
   const d = DAYS[viewIdx], t = dayTargets(viewIdx);
   const checks = loadChecks(viewIdx);
@@ -829,114 +1032,22 @@ function renderFuel(){
   const kf = Math.min(1.15, k/t.kcal), pf = p/t.p;
   const kc = k > t.kcal*1.03 ? "var(--bad)" : "var(--accent)";
   const pc = pf >= 1 ? "var(--good)" : "var(--accent)";
-  const planned = mealsTotals(d.meals);
   $("#fuel").innerHTML = `
-    <div class="frow"><div class="fhead"><span>CALORIES${t.mx?" · MAINTENANCE":""}</span><span><b>${k}</b> / ${t.kcal.toLocaleString()} kcal</span></div><div class="fbar"><i style="width:${Math.min(100,kf*100)}%; background:${kc}"></i></div></div>
-    <div class="frow"><div class="fhead"><span>PROTEIN</span><span><b>${p}</b> / ${t.p} g</span></div><div class="fbar"><i style="width:${Math.min(100,pf*100)}%; background:${pc}"></i></div></div>
-    <div class="fnote">Tick meals in the Meals tab to fill these. Full day as planned ≈ ${planned.k.toLocaleString()} kcal · ${planned.p} g protein · carbs ${t.c} g · fat ${t.f} g.</div>`;
+    <div class="frow"><div class="fhead"><span>EATEN${t.mx?" · MAINTENANCE":""}</span><span><b>${k}</b> / ${t.kcal.toLocaleString()} kcal</span></div><div class="fbar"><i style="width:${Math.min(100,kf*100)}%; background:${kc}"></i></div></div>
+    <div class="frow"><div class="fhead"><span>PROTEIN</span><span><b>${p}</b> / ${t.p} g</span></div><div class="fbar"><i style="width:${Math.min(100,pf*100)}%; background:${pc}"></i></div></div>`;
 }
 
-/* ================= RENDER: lists ================= */
-function makeItem(id, checks, html){
-  const el = document.createElement("div");
-  el.className = "item" + (checks.has(id)?" is-done":"");
-  el.setAttribute("role","checkbox");
-  el.setAttribute("aria-checked", checks.has(id));
-  el.tabIndex = 0;
-  el.innerHTML = `<span class="chk"></span><div class="body">${html}</div>`;
-  const toggle = ()=>{
-    checks.has(id) ? checks.delete(id) : checks.add(id);
-    saveChecks(viewIdx, checks);
-    el.classList.toggle("is-done");
-    el.setAttribute("aria-checked", checks.has(id));
-    updateProgress(checks);
-    renderFuel();
-  };
-  el.onclick = toggle;
-  el.onkeydown = e=>{ if(e.key===" "||e.key==="Enter"){ e.preventDefault(); toggle(); } };
-  return el;
-}
-
-function tabItemIds(){
-  const d = DAYS[viewIdx];
-  if(tab==="workout") return d.workout.map((_,i)=>"workout:w"+i);
-  if(tab==="meals") return d.meals.map((_,i)=>"meals:m"+i);
-  return d.supps.map((_,i)=>"supps:s"+i);
-}
-function updateProgress(checks){
-  const ids = tabItemIds();
-  const done = ids.filter(id=>checks.has(id)).length;
-  $("#pfill").style.width = ids.length ? (done/ids.length*100)+"%" : "0%";
-  $("#pcount").textContent = done + " / " + ids.length;
-}
-
-function creatineNote(s){
-  // loading phase: 20 g/day (4 × 5 g) for the first 5 days of the plan
-  const n = daysBetween(PLAN.start, TODAY);
-  if(n>=0 && n<5) return `LOADING · day ${n+1} of 5 — 20 g today, split 4 × 5 g in water`;
-  return s;
-}
-
-function renderList(){
-  const d = DAYS[viewIdx];
-  const checks = loadChecks(viewIdx);
-  const list = $("#list");
+/* ================= PAGE: SUPPS ================= */
+function renderSupps(){
+  const d = DAYS[viewIdx], checks = loadChecks(viewIdx), list = $("#listS");
   list.innerHTML = "";
-  const isPlan = tab==="plan";
-  $("#fuel").classList.toggle("hide", tab!=="meals");
-  $("#progressRow").classList.toggle("hide", isPlan);
-  $("#nnSec").classList.toggle("hide", isPlan);
-
-  if(tab==="workout"){
-    d.workout.forEach((w,i)=>{
-      list.appendChild(makeItem("workout:w"+i, checks, `
-        <div class="t-top"><span class="t-main">${w.n}</span><span class="t-badge">${w.sr}</span></div>
-        <div class="t-sub">${w.cue}</div>
-        ${w.rest ? `<div class="t-note">Rest ${w.rest}</div>` : ""}`));
-    });
-  } else if(tab==="meals"){
-    d.meals.forEach((m,i)=>{
-      list.appendChild(makeItem("meals:m"+i, checks, `
-        <div class="t-top"><span class="t-main">${m.n}</span><span class="t-badge">${m.t}</span></div>
-        <div class="t-sub">${m.main}${m.sub ? " · " + m.sub : ""}</div>
-        ${m.note ? `<div class="t-note">${m.note}</div>` : ""}
-        <div class="t-macro">${m.walk ? "burns ~150 kcal" : m.k + " kcal · " + m.p + " g protein"}</div>`));
-    });
-    const t = dayTargets(viewIdx);
-    const lbl = document.createElement("div");
-    lbl.className = "group-label";
-    lbl.textContent = "Day Targets · " + d.carb + " carb" + (t.mx ? " (maintenance week)" : "");
-    list.appendChild(lbl);
-    const sum = document.createElement("div");
-    sum.className = "macros dayMacros";
-    sum.innerHTML = `
-      <div class="macro"><b>${t.kcal.toLocaleString()}</b><span>kcal</span></div>
-      <div class="macro"><b>${t.p} g</b><span>protein</span></div>
-      <div class="macro"><b>${t.c} g</b><span>carbs</span></div>
-      <div class="macro"><b>${t.f} g</b><span>fat</span></div>`;
-    list.appendChild(sum);
-    const rice = document.createElement("div");
-    rice.className = "t-note"; rice.style.margin = "6px 2px 0";
-    rice.textContent = "Rice at lunch: " + TARGETS[d.carb].rice + ". Meat weighed RAW, oil by the teaspoon, eyeballing portions is the enemy.";
-    list.appendChild(rice);
-  } else if(tab==="supps"){
-    let lastGroup = null;
-    d.supps.forEach((s,i)=>{
-      if(s.g !== lastGroup){
-        const lbl = document.createElement("div");
-        lbl.className = "group-label";
-        lbl.textContent = s.g;
-        list.appendChild(lbl);
-        lastGroup = s.g;
-      }
-      list.appendChild(makeItem("supps:s"+i, checks, `
-        <div class="t-top"><span class="t-main">${s.n}</span></div>
-        <div class="t-note">${s.creatine ? creatineNote(s.s) : s.s}</div>`));
-    });
-  } else {
-    renderPlan(list);
-  }
-  if(!isPlan) updateProgress(checks);
+  const ids = d.supps.map((_,i)=>"supps:s"+i);
+  let last = null;
+  d.supps.forEach((s,i)=>{
+    if(s.g !== last){ groupLabel(list, s.g); last = s.g; }
+    list.appendChild(makeItem(ids[i], checks, `<div class="t-main">${s.n}</div><div class="t-note">${s.creatine ? creatineNote(s.s) : s.s}</div>`, "", ()=>setProgress("s", checks, ids)));
+  });
+  setProgress("s", checks, ids);
 }
 
 /* ================= PLAN TAB ================= */
@@ -1160,36 +1271,28 @@ function renderNN(){
   });
 }
 
-function setTab(t){
-  tab = t;
-  document.querySelectorAll("#seg button").forEach(x=>x.classList.toggle("is-on", x.dataset.tab===t));
-  renderList();
-}
+const PAGE_ACCENT = {meals:"#2E9E63", plan:"#3B7DD8"};
 
 function render(){
-  setAccent(DAYS[viewIdx].hue);
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("hide", p.id !== "pg-"+page));
+  document.querySelectorAll("#tabbar button").forEach(b=>b.classList.toggle("is-on", b.dataset.page===page));
+  $("#daystrip").classList.toggle("hide", page==="plan");
+  setAccent(PAGE_ACCENT[page] || DAYS[viewIdx].hue);
   renderDayStrip();
-  renderMission();
-  renderBanners();
-  renderHero();
-  renderFuel();
-  renderList();
-  renderNN();
+  if(page==="workout"){ renderBanners(); renderHero(); renderWorkout(); renderNN(); }
+  else if(page==="meals"){ renderMeals(); }
+  else if(page==="supps"){ renderSupps(); }
+  else { renderMission(); const l = $("#listP"); l.innerHTML = ""; renderPlan(l); }
 }
+function setPage(p){ page = p; render(); window.scrollTo(0,0); }
 
-$("#seg").addEventListener("click", e=>{
-  const b = e.target.closest("button");
-  if(!b) return;
-  setTab(b.dataset.tab);
-});
-const openPlan = ()=>{ setTab("plan"); $("#seg").scrollIntoView({behavior:"smooth", block:"start"}); };
+$("#tabbar").addEventListener("click", e=>{ const b = e.target.closest("button"); if(b) setPage(b.dataset.page); });
+$("#planSeg").addEventListener("click", e=>{ const b = e.target.closest("button"); if(!b) return; mealPlan = b.dataset.mp; try{ localStorage.setItem("fitday:mealplan", JSON.stringify(mealPlan)); }catch(x){} render(); });
+$("#whoSeg").addEventListener("click", e=>{ const b = e.target.closest("button"); if(!b) return; who = +b.dataset.who; try{ localStorage.setItem("fitday:who", JSON.stringify(who)); }catch(x){} render(); });
+const openPlan = ()=>{ const el = document.querySelector("#listP details"); if(el) el.scrollIntoView({behavior:"smooth"}); };
 $("#mission").onclick = openPlan;
 $("#mission").onkeydown = e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openPlan(); } };
-
-$("#resetBtn").onclick = ()=>{
-  try{ localStorage.removeItem(storeKey(viewIdx)); }catch(e){}
-  render();
-};
+$("#resetBtn").onclick = ()=>{ try{ localStorage.removeItem(storeKey(viewIdx)); }catch(e){} render(); };
 
 $("#todayDate").textContent = NOW.toLocaleDateString("en-US",{weekday:"short", month:"short", day:"numeric"});
 render();

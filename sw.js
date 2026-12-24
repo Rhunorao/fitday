@@ -1,4 +1,4 @@
-const CACHE = "fitday-v15";
+const CACHE = "fitday-v16";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-180.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
